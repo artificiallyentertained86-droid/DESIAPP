@@ -1,0 +1,90 @@
+{
+  "user": {
+    "id": "34fc592c-4460-48fd-bb13-4524053d9813",
+    "email": "user-191014ec@example.com",
+    "phone": null,
+    "language": "en",
+    "consent_at": "2026-12-18T15:32:40.097725Z"
+  },
+  "settings": {
+    "ramadan_mode": false,
+    "is_ramadan": false,
+    "ramadan_prompt_due": false,
+    "hijri_date": "1448-07-09"
+  },
+  "profile": {
+    "birth_year": 1986,
+    "age": 40,
+    "sex": "male",
+    "height_cm": 175.0,
+    "weight_kg": 80.0,
+    "activity_level": "moderate",
+    "diabetes_type": "type2",
+    "goal": "maintain",
+    "uses_insulin": true,
+    "is_pregnant": false
+  },
+  "eligibility": {
+    "eligible": true,
+    "reason": null,
+    "message": null
+  },
+  "targets": {
+    "kcal_day": 2633,
+    "carbs_g_day": 296,
+    "sugar_g_day": 66,
+    "fat_g_day": 88,
+    "fiber_g_day": 37,
+    "sodium_mg_day": 2000,
+    "carbs_g_meal_max": null,
+    "source": "calculated",
+    "clinician_fields": [],
+    "floor_applied": false
+  },
+  "meal_budgets": [
+    {
+      "meal_type": "breakfast",
+      "share_pct": 25.0,
+      "kcal": 658,
+      "carbs_g": 74
+    },
+    {
+      "meal_type": "lunch",
+      "share_pct": 30.0,
+      "kcal": 790,
+      "carbs_g": 89
+    },
+    {
+      "meal_type": "dinner",
+      "share_pct": 30.0,
+      "kcal": 790,
+      "carbs_g": 89
+    },
+    {
+      "meal_type": "snack",
+      "share_pct": 15.0,
+      "kcal": 395,
+      "carbs_g": 44
+    },
+    {
+      "meal_type": "suhoor",
+      "share_pct": 30.0,
+      "kcal": 790,
+      "carbs_g": 89
+    },
+    {
+      "meal_type": "iftar",
+      "share_pct": 45.0,
+      "kcal": 1185,
+      "carbs_g": 133
+    },
+    {
+      "meal_type": "night_snack",
+      "share_pct": 25.0,
+      "kcal": 658,
+      "carbs_g": 74
+    }
+  ],
+  "warnings": [],
+  "rules_version": "2026.12-draft.1"
+}

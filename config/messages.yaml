@@ -1,0 +1,76 @@
+# Text shown with a meal verdict, in English, Urdu and Roman Urdu (spec sections 9, 10, 11).
+# {names} are filled in with numbers, so every language shows the same facts.
+# Wording is kind and plain: "too much for now", never "bad" or "dangerous" (section 9).
+#
+# The Urdu and Roman Urdu text needs review by a native speaker before launch.
+
+verdict_labels:
+  green: {en: "Good choice", ur: "اچھا انتخاب", ur_roman: "Acha intikhab"}
+  yellow: {en: "Okay, watch the portion", ur: "ٹھیک ہے، مقدار کا خیال رکھیں", ur_roman: "Theek hai, miqdaar ka khayal rakhein"}
+  red: {en: "Too much for now", ur: "ابھی کے لیے زیادہ ہے", ur_roman: "Abhi ke liye zyada hai"}
+  none: {en: "No verdict for this profile", ur: "اس پروفائل کے لیے کوئی نتیجہ نہیں", ur_roman: "Is profile ke liye koi nateeja nahin"}
+
+meal_names:
+  breakfast: {en: "breakfast", ur: "ناشتے", ur_roman: "nashtay"}
+  lunch: {en: "lunch", ur: "دوپہر کے کھانے", ur_roman: "dopahar ke khane"}
+  dinner: {en: "dinner", ur: "رات کے کھانے", ur_roman: "raat ke khane"}
+  snack: {en: "snack", ur: "اسنیک", ur_roman: "snack"}
+  suhoor: {en: "suhoor", ur: "سحری", ur_roman: "sehri"}
+  iftar: {en: "iftar", ur: "افطار", ur_roman: "iftar"}
+  night_snack: {en: "night snack", ur: "رات کے اسنیک", ur_roman: "raat ke snack"}
+
+reasons:
+  carbs_over_meal:
+    en: "{carbs} g carbs, {over} g over your {meal} target"
+    ur: "{carbs} گرام کاربز، آپ کے {meal} کے ہدف سے {over} گرام زیادہ"
+    ur_roman: "{carbs} gram carbs, aap ke {meal} ke hadaf se {over} gram zyada"
+  kcal_over_meal:
+    en: "{kcal} kcal, {over} kcal over your {meal} target"
+    ur: "{kcal} کیلوریز، آپ کے {meal} کے ہدف سے {over} زیادہ"
+    ur_roman: "{kcal} calories, aap ke {meal} ke hadaf se {over} zyada"
+  day_carbs_over:
+    en: "Today's carbs would reach {day_total} g, {over} g over your daily target"
+    ur: "آج کے کاربز {day_total} گرام ہو جائیں گے، روزانہ ہدف سے {over} گرام زیادہ"
+    ur_roman: "Aaj ke carbs {day_total} gram ho jayenge, rozana hadaf se {over} gram zyada"
+  day_kcal_over:
+    en: "Today's calories would reach {day_total} kcal, {over} kcal over your daily target"
+    ur: "آج کی کیلوریز {day_total} ہو جائیں گی، روزانہ ہدف سے {over} زیادہ"
+    ur_roman: "Aaj ki calories {day_total} ho jayengi, rozana hadaf se {over} zyada"
+  day_carbs_used_up:
+    en: "This uses all of today's remaining carbs ({remaining} g were left)"
+    ur: "اس سے آج کے باقی تمام کاربز ختم ہو جائیں گے ({remaining} گرام باقی تھے)"
+    ur_roman: "Is se aaj ke baqi tamam carbs khatam ho jayenge ({remaining} gram baqi thay)"
+  sugar_over:
+    en: "{sugar} g sugar from sweets and drinks, more than {limit} g for this meal"
+    ur: "میٹھے اور مشروبات سے {sugar} گرام چینی، اس کھانے کے لیے {limit} گرام سے زیادہ"
+    ur_roman: "Meethay aur mashroobat se {sugar} gram cheeni, is khane ke liye {limit} gram se zyada"
+  within_target:
+    en: "{carbs} g carbs of your {budget} g {meal} target"
+    ur: "آپ کے {meal} کے {budget} گرام ہدف میں سے {carbs} گرام کاربز"
+    ur_roman: "Aap ke {meal} ke {budget} gram hadaf mein se {carbs} gram carbs"
+
+notes:
+  footer:
+    en: "Estimate only. Talk to your doctor or dietitian."
+    ur: "یہ صرف اندازہ ہے۔ اپنے ڈاکٹر یا ماہرِ غذائیت سے بات کریں۔"
+    ur_roman: "Yeh sirf andaza hai. Apne doctor ya mahir-e-ghizaiyat se baat karein."
+  insulin:
+    en: "Follow your doctor's plan for meals and insulin."
+    ur: "کھانے اور انسولین کے لیے اپنے ڈاکٹر کے پلان پر عمل کریں۔"
+    ur_roman: "Khane aur insulin ke liye apne doctor ke plan par amal karein."
+  estimate:
+    en: "Estimate: some items or portions are uncertain, so the higher amount was used."
+    ur: "اندازہ: کچھ چیزیں یا مقدار یقینی نہیں، اس لیے زیادہ مقدار لی گئی ہے۔"
+    ur_roman: "Andaza: kuch cheezein ya miqdaar yaqeeni nahin, is liye zyada miqdaar li gayi hai."
+  hypo_help:
+    en: "Shaky, sweating or confused? Check your sugar and treat low blood sugar as your doctor taught you. If you feel very unwell, get urgent medical help."
+    ur: "کپکپی، پسینہ یا الجھن محسوس ہو رہی ہے؟ اپنی شوگر چیک کریں اور کم شوگر کا علاج ویسے کریں جیسے آپ کے ڈاکٹر نے سکھایا ہے۔ اگر طبیعت بہت خراب لگے تو فوراً طبی مدد لیں۔"
+    ur_roman: "Kapkapi, paseena ya uljhan mehsoos ho rahi hai? Apni sugar check karein aur kam sugar ka ilaaj waise karein jaise aap ke doctor ne sikhaya hai. Agar tabiyat bohat kharab lagay to foran tibbi madad lein."
+  ramadan:
+    en: "If you take insulin or diabetes tablets and plan to fast, talk to your doctor first."
+    ur: "اگر آپ انسولین یا شوگر کی گولیاں لیتے ہیں اور روزہ رکھنا چاہتے ہیں تو پہلے اپنے ڈاکٹر سے بات کریں۔"
+    ur_roman: "Agar aap insulin ya sugar ki goliyan lete hain aur roza rakhna chahte hain to pehle apne doctor se baat karein."
+  not_eligible:
+    en: "This app is not set up for you yet. Please ask your doctor for a meal plan"
+    ur: "یہ ایپ ابھی آپ کے لیے تیار نہیں۔ براہِ کرم کھانے کے پلان کے لیے اپنے ڈاکٹر سے پوچھیں"
+    ur_roman: "Yeh app abhi aap ke liye tayyar nahin. Barah-e-karam khane ke plan ke liye apne doctor se poochein"

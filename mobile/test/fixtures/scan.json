@@ -1,0 +1,107 @@
+{
+  "id": "23958ed3-4abc-43b5-9e26-916b5c80efe0",
+  "status": "ready",
+  "meal_type": "lunch",
+  "taken_at": "2026-12-18T15:32:40.239463Z",
+  "not_food": false,
+  "error_code": null,
+  "items": [
+    {
+      "id": "a5b43714-85c8-4f7a-95d0-097dfd2afdef",
+      "position": 0,
+      "food": {
+        "code": "roti_wheat",
+        "name": "Chapati (whole wheat roti)",
+        "name_en": "Chapati (whole wheat roti)",
+        "name_ur": "چپاتی",
+        "name_roman": "atta roti",
+        "category": "breads",
+        "verified": false,
+        "is_fallback": false,
+        "fat_adjustable": false,
+        "gi": 62,
+        "per_100g": {
+          "kcal": 266.0,
+          "carbs_g": 46.0,
+          "sugar_g": 1.5,
+          "fiber_g": 7.0,
+          "protein_g": 9.0,
+          "fat_g": 3.5,
+          "sodium_mg": 250.0
+        },
+        "portions": [
+          {
+            "unit": "roti",
+            "label": "roti",
+            "grams": 40.0,
+            "is_default": true
+          }
+        ]
+      },
+      "grams": 80.0,
+      "portion_unit": "roti",
+      "portion_count": 2.0,
+      "fat_level": null,
+      "confidence": 0.92,
+      "flagged": false,
+      "flag_reasons": [],
+      "is_unknown": false
+    },
+    {
+      "id": "c0a9174f-3bfe-48db-b9ef-4f9ef1e2acb8",
+      "position": 1,
+      "food": {
+        "code": "chicken_karahi",
+        "name": "Chicken karahi (home)",
+        "name_en": "Chicken karahi (home)",
+        "name_ur": "چکن کڑاہی",
+        "name_roman": "chicken karahi",
+        "category": "meat_curries",
+        "verified": false,
+        "is_fallback": false,
+        "fat_adjustable": true,
+        "gi": null,
+        "per_100g": {
+          "kcal": 185.0,
+          "carbs_g": 4.0,
+          "sugar_g": 2.0,
+          "fiber_g": 1.0,
+          "protein_g": 17.0,
+          "fat_g": 11.0,
+          "sodium_mg": 500.0
+        },
+        "portions": [
+          {
+            "unit": "serving_spoon",
+            "label": "serving spoon",
+            "grams": 70.0,
+            "is_default": false
+          },
+          {
+            "unit": "katori",
+            "label": "katori (bowl about 150 ml)",
+            "grams": 180.0,
+            "is_default": true
+          },
+          {
+            "unit": "plate_small",
+            "label": "small plate",
+            "grams": 250.0,
+            "is_default": false
+          }
+        ]
+      },
+      "grams": 180.0,
+      "portion_unit": "katori",
+      "portion_count": 1.0,
+      "fat_level": "high",
+      "confidence": 0.5,
+      "flagged": true,
+      "flag_reasons": [
+        "low_confidence"
+      ],
+      "is_unknown": false
+    }
+  ],
+  "confirmed_meal_id": null
+}

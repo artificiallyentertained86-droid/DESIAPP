@@ -1,0 +1,110 @@
+[
+  {
+    "input": "Chawal",
+    "expected": "chawal"
+  },
+  {
+    "input": "  Plain   Rice ",
+    "expected": "plain rice"
+  },
+  {
+    "input": "daal",
+    "expected": "dal"
+  },
+  {
+    "input": "Channay",
+    "expected": "chanay"
+  },
+  {
+    "input": "Aloo-Gobi!",
+    "expected": "alo gobi"
+  },
+  {
+    "input": "Crème",
+    "expected": "creme"
+  },
+  {
+    "input": "BIRYANI",
+    "expected": "biryani"
+  },
+  {
+    "input": "چاول",
+    "expected": "چاول"
+  },
+  {
+    "input": "چائے",
+    "expected": "چاے"
+  },
+  {
+    "input": "چاۓ",
+    "expected": "چاے"
+  },
+  {
+    "input": "كباب",
+    "expected": "کباب"
+  },
+  {
+    "input": "روٹي",
+    "expected": "روٹی"
+  },
+  {
+    "input": "حلوه",
+    "expected": "حلوہ"
+  },
+  {
+    "input": "مُرغ",
+    "expected": "مرغ"
+  },
+  {
+    "input": "روٹی‌",
+    "expected": "روٹی"
+  },
+  {
+    "input": "کڑاہی",
+    "expected": "کڑاہی"
+  },
+  {
+    "input": "سادہ چاول",
+    "expected": "سادہ چاول"
+  },
+  {
+    "input": "Chicken Karahi (restaurant)",
+    "expected": "chicken karahi restaurant"
+  },
+  {
+    "input": "dahi bhallay",
+    "expected": "dahi bhalay"
+  },
+  {
+    "input": "roti 2",
+    "expected": "roti 2"
+  },
+  {
+    "input": "",
+    "expected": ""
+  },
+  {
+    "input": "!!!",
+    "expected": ""
+  },
+  {
+    "input": "آلو",
+    "expected": "الو"
+  },
+  {
+    "input": "ۓ",
+    "expected": "ے"
+  },
+  {
+    "input": "ＲＯＴＩ",
+    "expected": "roti"
+  },
+  {
+    "input": "ﺭﻭﭨﯽ",
+    "expected": "روٹی"
+  },
+  {
+    "input": "Çay",
+    "expected": "cay"
+  }
+]

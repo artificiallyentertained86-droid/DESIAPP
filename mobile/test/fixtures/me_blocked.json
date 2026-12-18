@@ -1,0 +1,36 @@
+{
+  "user": {
+    "id": "34fc592c-4460-48fd-bb13-4524053d9813",
+    "email": "user-191014ec@example.com",
+    "phone": null,
+    "language": "en",
+    "consent_at": "2026-12-18T15:32:40.097725Z"
+  },
+  "settings": {
+    "ramadan_mode": false,
+    "is_ramadan": false,
+    "ramadan_prompt_due": false,
+    "hijri_date": "1448-07-09"
+  },
+  "profile": {
+    "birth_year": 1986,
+    "age": 40,
+    "sex": "female",
+    "height_cm": 175.0,
+    "weight_kg": 80.0,
+    "activity_level": "moderate",
+    "diabetes_type": "type2",
+    "goal": "maintain",
+    "uses_insulin": false,
+    "is_pregnant": true
+  },
+  "eligibility": {
+    "eligible": false,
+    "reason": "pregnant",
+    "message": "This app is not set up for you yet. Please ask your doctor for a meal plan"
+  },
+  "targets": null,
+  "meal_budgets": [],
+  "warnings": [],
+  "rules_version": "2026.12-draft.1"
+}

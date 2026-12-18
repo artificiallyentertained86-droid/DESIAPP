@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DesiPlate vision response (spec section 6)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["not_food", "items"],
+  "properties": {
+    "not_food": {
+      "type": "boolean",
+      "description": "True when the photo shows no food or drink"
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["food_id", "portion_unit", "portion_count", "confidence", "size_confidence"],
+        "properties": {
+          "food_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "An id from ALLOWED_FOODS, or \"unknown\""
+          },
+          "detected_name": {"type": ["string", "null"], "maxLength": 120},
+          "description": {
+            "type": ["string", "null"],
+            "maxLength": 200,
+            "description": "Only for unknown foods: what it looks like"
+          },
+          "category": {
+            "type": ["string", "null"],
+            "enum": [
+              "breads", "rice_dishes", "daal_legumes", "meat_curries", "vegetables", "snacks",
+              "sweets", "drinks", "breakfast", "fruit", "extras", null
+            ],
+            "description": "Only for unknown foods: best guess of the food group"
+          },
+          "portion_unit": {"type": "string", "minLength": 1, "maxLength": 32},
+          "portion_count": {"type": "number", "exclusiveMinimum": 0, "maximum": 20},
+          "grams_estimate": {"type": ["number", "null"], "minimum": 0, "maximum": 3000},
+          "fat_level": {"enum": ["low", "medium", "high", null]},
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+          "size_confidence": {"enum": ["low", "medium", "high"]}
+        }
+      }
+    },
+    "notes": {"type": ["string", "null"], "maxLength": 500}
+  }
+}

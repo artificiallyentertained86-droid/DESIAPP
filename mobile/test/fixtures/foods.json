@@ -1,0 +1,243 @@
+{
+  "version": "95ae813c801b76ad",
+  "lang": "en",
+  "foods": [
+    {
+      "code": "roti_wheat",
+      "name": "Chapati (whole wheat roti)",
+      "name_en": "Chapati (whole wheat roti)",
+      "name_ur": "چپاتی",
+      "name_roman": "atta roti",
+      "category": "breads",
+      "verified": false,
+      "is_fallback": false,
+      "fat_adjustable": false,
+      "gi": 62,
+      "per_100g": {
+        "kcal": 266.0,
+        "carbs_g": 46.0,
+        "sugar_g": 1.5,
+        "fiber_g": 7.0,
+        "protein_g": 9.0,
+        "fat_g": 3.5,
+        "sodium_mg": 250.0
+      },
+      "portions": [
+        {
+          "unit": "roti",
+          "label": "roti",
+          "grams": 40.0,
+          "is_default": true
+        }
+      ],
+      "search_names": [
+        "ata roti",
+        "chapati",
+        "chapati whole wheat roti",
+        "gandum ki roti",
+        "phulka",
+        "roti",
+        "wheat roti",
+        "روٹی",
+        "پھلکا",
+        "چپاتی",
+        "گندم کی روٹی"
+      ]
+    },
+    {
+      "code": "chai_sugar",
+      "name": "Chai with sugar (doodh patti)",
+      "name_en": "Chai with sugar (doodh patti)",
+      "name_ur": "چینی والی چائے",
+      "name_roman": "cheeni wali chai",
+      "category": "drinks",
+      "verified": false,
+      "is_fallback": false,
+      "fat_adjustable": false,
+      "gi": 60,
+      "per_100g": {
+        "kcal": 53.0,
+        "carbs_g": 7.5,
+        "sugar_g": 7.3,
+        "fiber_g": 0.0,
+        "protein_g": 1.7,
+        "fat_g": 1.8,
+        "sodium_mg": 25.0
+      },
+      "portions": [
+        {
+          "unit": "cup",
+          "label": "cup (about 150 ml)",
+          "grams": 150.0,
+          "is_default": true
+        }
+      ],
+      "search_names": [
+        "chai",
+        "chai with sugar dodh pati",
+        "chaye",
+        "cheni wali chai",
+        "dodh pati",
+        "milk tea",
+        "tea",
+        "tea with sugar",
+        "دودھ پتی",
+        "چاے",
+        "چینی والی چاے"
+      ]
+    },
+    {
+      "code": "chicken_karahi",
+      "name": "Chicken karahi (home)",
+      "name_en": "Chicken karahi (home)",
+      "name_ur": "چکن کڑاہی",
+      "name_roman": "chicken karahi",
+      "category": "meat_curries",
+      "verified": false,
+      "is_fallback": false,
+      "fat_adjustable": true,
+      "gi": null,
+      "per_100g": {
+        "kcal": 185.0,
+        "carbs_g": 4.0,
+        "sugar_g": 2.0,
+        "fiber_g": 1.0,
+        "protein_g": 17.0,
+        "fat_g": 11.0,
+        "sodium_mg": 500.0
+      },
+      "portions": [
+        {
+          "unit": "serving_spoon",
+          "label": "serving spoon",
+          "grams": 70.0,
+          "is_default": false
+        },
+        {
+          "unit": "katori",
+          "label": "katori (bowl about 150 ml)",
+          "grams": 180.0,
+          "is_default": true
+        },
+        {
+          "unit": "plate_small",
+          "label": "small plate",
+          "grams": 250.0,
+          "is_default": false
+        }
+      ],
+      "search_names": [
+        "chicken karahi",
+        "chicken karahi home",
+        "karahi",
+        "karhai",
+        "murgh karahi",
+        "مرغ کڑاہی",
+        "چکن کڑاہی",
+        "کڑاہی"
+      ]
+    },
+    {
+      "code": "generic_curry",
+      "name": "Meat curry, medium oil",
+      "name_en": "Meat curry, medium oil",
+      "name_ur": "سالن (نامعلوم)",
+      "name_roman": "koi salan",
+      "category": "meat_curries",
+      "verified": false,
+      "is_fallback": true,
+      "fat_adjustable": true,
+      "gi": null,
+      "per_100g": {
+        "kcal": 186.0,
+        "carbs_g": 5.0,
+        "sugar_g": 1.5,
+        "fiber_g": 1.0,
+        "protein_g": 14.0,
+        "fat_g": 12.0,
+        "sodium_mg": 450.0
+      },
+      "portions": [
+        {
+          "unit": "katori",
+          "label": "katori (bowl about 150 ml)",
+          "grams": 180.0,
+          "is_default": true
+        }
+      ],
+      "search_names": [
+        "koi salan",
+        "meat cury medium oil",
+        "سالن نامعلوم"
+      ]
+    },
+    {
+      "code": "rice_plain",
+      "name": "Plain white rice (boiled)",
+      "name_en": "Plain white rice (boiled)",
+      "name_ur": "سادہ چاول",
+      "name_roman": "sada chawal",
+      "category": "rice_dishes",
+      "verified": false,
+      "is_fallback": false,
+      "fat_adjustable": false,
+      "gi": 58,
+      "per_100g": {
+        "kcal": 128.0,
+        "carbs_g": 28.0,
+        "sugar_g": 0.1,
+        "fiber_g": 0.4,
+        "protein_g": 3.0,
+        "fat_g": 0.3,
+        "sodium_mg": 150.0
+      },
+      "portions": [
+        {
+          "unit": "serving_spoon",
+          "label": "serving spoon",
+          "grams": 50.0,
+          "is_default": false
+        },
+        {
+          "unit": "katori",
+          "label": "katori (bowl about 150 ml)",
+          "grams": 120.0,
+          "is_default": false
+        },
+        {
+          "unit": "plate_small",
+          "label": "small plate",
+          "grams": 150.0,
+          "is_default": false
+        },
+        {
+          "unit": "plate_medium",
+          "label": "medium plate",
+          "grams": 250.0,
+          "is_default": true
+        },
+        {
+          "unit": "plate_large",
+          "label": "large plate",
+          "grams": 350.0,
+          "is_default": false
+        }
+      ],
+      "search_names": [
+        "basmati rice",
+        "boiled rice",
+        "chawal",
+        "plain rice",
+        "plain white rice boiled",
+        "rice",
+        "sada chawal",
+        "steamed rice",
+        "ublay chawal",
+        "white rice",
+        "ابلے چاول",
+        "سادہ چاول",
+        "چاول"
+      ]
+    }
+  ]
+}

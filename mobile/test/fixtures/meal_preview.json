@@ -1,0 +1,97 @@
+{
+  "id": null,
+  "saved": false,
+  "meal_type": "lunch",
+  "logged_on": "2026-12-18",
+  "items": [
+    {
+      "food_code": "roti_wheat",
+      "name": "Chapati (whole wheat roti)",
+      "category": "breads",
+      "verified": false,
+      "grams": 80.0,
+      "portion_unit": null,
+      "portion_count": null,
+      "fat_level": null,
+      "kcal": 213,
+      "carbs_g": 36.8,
+      "sugar_g": 1.2
+    },
+    {
+      "food_code": "chicken_karahi",
+      "name": "Chicken karahi (home)",
+      "category": "meat_curries",
+      "verified": false,
+      "grams": 180.0,
+      "portion_unit": null,
+      "portion_count": null,
+      "fat_level": "high",
+      "kcal": 414,
+      "carbs_g": 7.2,
+      "sugar_g": 3.6
+    }
+  ],
+  "totals": {
+    "kcal": 627,
+    "carbs_g": 44.0,
+    "sugar_g": 4.8,
+    "fiber_g": 7.4,
+    "protein_g": 37.8,
+    "fat_g": 31.6,
+    "sodium_mg": 1100
+  },
+  "verdict": {
+    "code": "green",
+    "label": "Good choice",
+    "reasons": [
+      "55 g carbs of your 89 g lunch target"
+    ],
+    "reason_codes": [
+      {
+        "code": "within_target",
+        "params": {
+          "carbs": 55,
+          "budget": 89
+        }
+      }
+    ],
+    "swap": null,
+    "swap_id": null,
+    "notes": [
+      "Estimate: some items or portions are uncertain, so the higher amount was used.",
+      "Follow your doctor's plan for meals and insulin.",
+      "Estimate only. Talk to your doctor or dietitian."
+    ],
+    "note_codes": [
+      "estimate",
+      "insulin",
+      "footer"
+    ],
+    "is_estimate": true,
+    "kcal_range": [
+      627,
+      784
+    ],
+    "carbs_range": [
+      44,
+      55
+    ]
+  },
+  "budget": {
+    "meal_type": "lunch",
+    "kcal": 790,
+    "carbs_g": 89,
+    "sugar_limit_g": 19.8
+  },
+  "day": {
+    "date": "2026-12-18",
+    "kcal": 627,
+    "carbs_g": 44,
+    "kcal_target": 2633,
+    "carbs_target": 296,
+    "kcal_left": 2006,
+    "carbs_left": 252
+  },
+  "has_estimated_foods": true,
+  "rules_version": "2026.12-draft.1"
+}

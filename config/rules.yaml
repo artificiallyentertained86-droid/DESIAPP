@@ -1,0 +1,75 @@
+# DesiPlate clinical rules (spec section 7).
+#
+# DRAFT DEFAULTS FROM THE BUILD SPEC. A clinician must review and approve every number
+# before launch, then set `status: approved` and raise `version`.
+# Every meal log stores the version it was judged with, so results can be explained later.
+
+version: "2026.12-draft.1"
+status: draft  # draft | approved
+
+eligibility:
+  min_age: 18  # under this, no targets or verdicts (section 11)
+
+targets:
+  # Daily calories = Mifflin-St Jeor BMR x activity factor + goal adjustment.
+  activity_factors:
+    sedentary: 1.2
+    light: 1.375
+    moderate: 1.55
+    active: 1.725
+  goal_adjust_kcal:
+    lose: -500
+    maintain: 0
+    gain: 300
+  # Never go below these. The user is told to ask a doctor or dietitian for a plan.
+  floor_kcal:
+    female: 1200
+    male: 1500
+  carbs_pct_kcal: 45          # carbs (g) = kcal x 45% / 4
+  sugar_pct_kcal: 10          # free sugar limit (g) = kcal x 10% / 4
+  fat_pct_kcal: 30            # fat (g) = kcal x 30% / 9  (not in the spec; DECISIONS D2.12)
+  fiber_g_per_1000_kcal: 14   # fibre target, at least
+  sodium_mg_max: 2000
+
+# Ranges accepted for values a user types in from their clinician's plan.
+clinician_ranges:
+  kcal_day: [800, 5000]
+  carbs_g_day: [50, 600]
+  sugar_g_day: [0, 150]
+  fat_g_day: [20, 250]
+  fiber_g_day: [10, 80]
+  sodium_mg_day: [500, 5000]
+  carbs_g_meal_max: [10, 200]
+
+# Share of the day's calories and carbs per meal, in percent. Each set adds up to 100.
+meal_shares:
+  normal:
+    breakfast: 25
+    lunch: 30
+    dinner: 30
+    snack: 15
+  ramadan:  # section 10
+    suhoor: 30
+    iftar: 45
+    night_snack: 25
+
+# Meal verdict (section 7). Percentages are of the meal's budget unless stated.
+verdict:
+  meal_yellow_above_pct: 100      # carbs or calories above this: yellow
+  meal_red_above_pct: 130         # carbs or calories above this: red
+  day_red_above_pct: 110          # meal takes the day's carbs or calories above this: red
+  sugar_categories: [sweets, drinks]
+  sugar_pct_of_meal_kcal: 10      # sugar limit (g) = meal calorie budget x 10% / 4
+  sugar_red_above_pct: 150        # sugar rule "fails by more than 50%": red
+  uncertainty_multiplier: 1.25    # uncertain meal: judge calories and carbs x 1.25
+  low_confidence_below: 0.6       # a scanned item below this confidence is uncertain (M4)
+  fibre_credit_min_g: 7           # this much fibre or more ...
+  fibre_credit_pct: 10            # ... raises the meal carb thresholds by 10%
+  hypo_help_carbs_below_g: 15     # insulin users: show the low-sugar help card below this
+
+# Oil level for curries and fried foods (fat_adjustable). Stored values are medium oil.
+oil:
+  fat_g_per_100g_change:
+    low: -4
+    medium: 0
+    high: 5

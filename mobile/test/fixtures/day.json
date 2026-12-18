@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-18",
+  "kcal": 248,
+  "carbs_g": 38,
+  "sugar_g": 35,
+  "meals_count": 1,
+  "green_count": 0,
+  "yellow_count": 0,
+  "red_count": 1,
+  "kcal_target": 2633,
+  "carbs_target": 296,
+  "sugar_target": 66,
+  "kcal_left": 2386,
+  "carbs_left": 259,
+  "meals": [
+    {
+      "id": "d033b4d5-5728-4d6e-87d3-5c9b4d1647af",
+      "saved": true,
+      "meal_type": "snack",
+      "logged_on": "2026-12-18",
+      "items": [
+        {
+          "food_code": "lassi_sweet",
+          "name": "Lassi (sweet)",
+          "category": "drinks",
+          "verified": false,
+          "grams": 250.0,
+          "portion_unit": "glass",
+          "portion_count": 1.0,
+          "fat_level": null,
+          "kcal": 248,
+          "carbs_g": 37.5,
+          "sugar_g": 35.0
+        }
+      ],
+      "totals": {
+        "kcal": 248,
+        "carbs_g": 37.5,
+        "sugar_g": 35.0,
+        "fiber_g": 0.0,
+        "protein_g": 7.5,
+        "fat_g": 7.5,
+        "sodium_mg": 125
+      },
+      "verdict": {
+        "code": "red",
+        "label": "Too much for now",
+        "reasons": [
+          "35 g sugar from sweets and drinks, more than 10 g for this meal"
+        ],
+        "reason_codes": [
+          {
+            "code": "sugar_over",
+            "params": {
+              "limit": 10,
+              "sugar": 35
+            }
+          }
+        ],
+        "swap": "Switch to chai or lassi without sugar.",
+        "swap_id": "drinks_no_sugar",
+        "notes": [
+          "Follow your doctor's plan for meals and insulin.",
+          "Estimate only. Talk to your doctor or dietitian."
+        ],
+        "note_codes": [
+          "insulin",
+          "footer"
+        ],
+        "is_estimate": false,
+        "kcal_range": null,
+        "carbs_range": null
+      },
+      "budget": null,
+      "day": {
+        "date": "2026-12-18",
+        "kcal": 248,
+        "carbs_g": 38,
+        "kcal_target": null,
+        "carbs_target": null,
+        "kcal_left": null,
+        "carbs_left": null
+      },
+      "has_estimated_foods": true,
+      "rules_version": "2026.12-draft.1"
+    }
+  ]
+}

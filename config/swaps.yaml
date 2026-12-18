@@ -1,0 +1,74 @@
+# Swap suggestions (spec section 7). The first entry whose trigger matches is used.
+# Only yellow and red meals get a swap.
+#
+# Trigger keys (all given keys must match; an empty trigger always matches):
+#   category: the meal has a food in this category
+#   carbs_over_pct / kcal_over_pct: the meal's carbs / calories are above this % of its budget
+#   sugar_rule_failed: true when sugar from sweets and drinks is over the meal's limit
+#   fat_level: the meal has a curry or fried food cooked at this oil level
+#   meal_type: the meal is of this type (for example iftar)
+#   food: the meal has this food (by code)
+#
+# The Urdu and Roman Urdu text needs review by a native speaker before launch.
+
+swaps:
+  # Ramadan (section 10). Listed first so they win at iftar.
+  - id: iftar_dates
+    trigger: {meal_type: iftar, food: dates}
+    en: "Open your fast with 2 or 3 dates, not more, and a glass of water."
+    ur: "روزہ 2 یا 3 کھجوروں اور ایک گلاس پانی سے کھولیں، اس سے زیادہ نہیں۔"
+    ur_roman: "Roza 2 ya 3 khajooron aur ek glass pani se kholein, is se zyada nahin."
+
+  - id: iftar_drinks
+    trigger: {meal_type: iftar, category: drinks, sugar_rule_failed: true}
+    en: "Break your fast with water, then choose a drink without sugar instead of sharbat."
+    ur: "روزہ پانی سے کھولیں، پھر شربت کی بجائے بغیر چینی کا مشروب لیں۔"
+    ur_roman: "Roza pani se kholein, phir sharbat ki bajaye bina cheeni ka mashroob lein."
+
+  - id: iftar_fried
+    trigger: {meal_type: iftar, category: snacks}
+    en: "Drink water first, then have one samosa or pakora instead of several."
+    ur: "پہلے پانی پیئیں، پھر کئی کی بجائے ایک سموسہ یا پکوڑا لیں۔"
+    ur_roman: "Pehle pani piyein, phir kai ki bajaye ek samosa ya pakora lein."
+
+  - id: breads_one_less
+    trigger: {category: breads, carbs_over_pct: 100}
+    en: "Have one roti less and add a bowl of sabzi or salad."
+    ur: "ایک روٹی کم کریں اور سبزی یا سلاد شامل کریں۔"
+    ur_roman: "Ek roti kam karein aur sabzi ya salad shamil karein."
+
+  - id: rice_halve
+    trigger: {category: rice_dishes, carbs_over_pct: 100}
+    en: "Halve the rice and add daal or a vegetable curry."
+    ur: "چاول آدھے کریں اور دال یا سبزی کا سالن شامل کریں۔"
+    ur_roman: "Chawal aadhay karein aur daal ya sabzi ka salan shamil karein."
+
+  - id: drinks_no_sugar
+    trigger: {category: drinks, sugar_rule_failed: true}
+    en: "Switch to chai or lassi without sugar."
+    ur: "بغیر چینی کی چائے یا لسی لیں۔"
+    ur_roman: "Bina cheeni ki chai ya lassi lein."
+
+  - id: sweets_small_piece
+    trigger: {category: sweets}
+    en: "Keep it to one small piece after a meal, not on its own."
+    ur: "کھانے کے بعد صرف ایک چھوٹا ٹکڑا لیں، الگ سے نہیں۔"
+    ur_roman: "Khane ke baad sirf ek chhota tukra lein, alag se nahin."
+
+  - id: less_oil
+    trigger: {fat_level: high, kcal_over_pct: 100}
+    en: "Ask for less oil, or skim the oil off the top of the curry."
+    ur: "کم تیل کا کہیں، یا سالن کے اوپر سے تیل نکال دیں۔"
+    ur_roman: "Kam tail ka kahein, ya salan ke oopar se tail nikal dein."
+
+  - id: snacks_one_only
+    trigger: {category: snacks, kcal_over_pct: 100}
+    en: "Pick one fried snack instead of several, and add fruit or salad."
+    ur: "کئی کی بجائے ایک تلی ہوئی چیز لیں اور ساتھ پھل یا سلاد شامل کریں۔"
+    ur_roman: "Kai ki bajaye ek tali hui cheez lein aur saath phal ya salad shamil karein."
+
+  - id: smaller_portion
+    trigger: {}
+    en: "Have a smaller portion and fill half the plate with sabzi or salad."
+    ur: "مقدار کم کریں اور آدھی پلیٹ سبزی یا سلاد سے بھریں۔"
+    ur_roman: "Miqdaar kam karein aur aadhi plate sabzi ya salad se bharein."

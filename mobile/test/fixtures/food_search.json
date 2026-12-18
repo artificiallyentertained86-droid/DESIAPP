@@ -1,0 +1,64 @@
+{
+  "query": "roti",
+  "lang": "en",
+  "results": [
+    {
+      "code": "roti_wheat",
+      "name": "Chapati (whole wheat roti)",
+      "name_en": "Chapati (whole wheat roti)",
+      "name_ur": "چپاتی",
+      "name_roman": "atta roti",
+      "category": "breads",
+      "verified": false,
+      "is_fallback": false,
+      "fat_adjustable": false,
+      "gi": 62,
+      "per_100g": {
+        "kcal": 266.0,
+        "carbs_g": 46.0,
+        "sugar_g": 1.5,
+        "fiber_g": 7.0,
+        "protein_g": 9.0,
+        "fat_g": 3.5,
+        "sodium_mg": 250.0
+      },
+      "portions": [
+        {
+          "unit": "roti",
+          "label": "roti",
+          "grams": 40.0,
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "code": "roti_ghee",
+      "name": "Chapati with ghee",
+      "name_en": "Chapati with ghee",
+      "name_ur": "چپڑی روٹی",
+      "name_roman": "chupri roti",
+      "category": "breads",
+      "verified": false,
+      "is_fallback": false,
+      "fat_adjustable": false,
+      "gi": 60,
+      "per_100g": {
+        "kcal": 313.0,
+        "carbs_g": 44.0,
+        "sugar_g": 1.5,
+        "fiber_g": 6.5,
+        "protein_g": 8.5,
+        "fat_g": 10.0,
+        "sodium_mg": 250.0
+      },
+      "portions": [
+        {
+          "unit": "roti",
+          "label": "roti",
+          "grams": 45.0,
+          "is_default": true
+        }
+      ]
+    }
+  ]
+}

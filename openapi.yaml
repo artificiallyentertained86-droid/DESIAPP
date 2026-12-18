@@ -1,0 +1,2326 @@
+openapi: 3.1.0
+info:
+  title: DesiPlate API
+  description: 'Backend for DesiPlate, a meal-photo nutrition guide for people with
+    diabetes in Pakistan. Nutrition guidance and logging only: no dosing, medication
+    advice or diagnosis.'
+  version: 0.0.1
+paths:
+  /v1/health:
+    get:
+      tags:
+      - health
+      summary: Health
+      description: Liveness and database check, used by Docker and CI.
+      operationId: health_v1_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthOut'
+        '503':
+          description: Database unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthOut'
+  /v1/auth/otp/request:
+    post:
+      tags:
+      - auth
+      summary: Otp Request
+      description: 'Send a 6-digit sign-in code by email. The answer is the same whether
+        or not the
+
+        email already has an account.'
+      operationId: otp_request_v1_auth_otp_request_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpRequestIn'
+        required: true
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/auth/otp/verify:
+    post:
+      tags:
+      - auth
+      summary: Otp Verify
+      description: 'Exchange the code for tokens. A new user must send `consent: true`.'
+      operationId: otp_verify_v1_auth_otp_verify_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpVerifyIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokensOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/auth/refresh:
+    post:
+      tags:
+      - auth
+      summary: Refresh
+      description: Swap a refresh token for a new pair. The old refresh token stops
+        working.
+      operationId: refresh_v1_auth_refresh_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokensOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/auth/logout:
+    post:
+      tags:
+      - auth
+      summary: Logout
+      description: Revoke a refresh token. Access tokens end on their own within 15
+        minutes.
+      operationId: logout_v1_auth_logout_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshIn'
+        required: true
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/me:
+    get:
+      tags:
+      - me
+      summary: Read Me
+      description: Profile, eligibility, daily targets and meal budgets for the signed-in
+        user.
+      operationId: read_me_v1_me_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeOut'
+      security:
+      - HTTPBearer: []
+  /v1/me/profile:
+    put:
+      tags:
+      - me
+      summary: Put Profile
+      description: 'Save the profile. Targets are recalculated; values from a clinician
+        are kept.
+
+
+        Under-18 and pregnant users get `eligibility.eligible = false` and no targets.'
+      operationId: put_profile_v1_me_profile_put
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /v1/me/targets:
+    put:
+      tags:
+      - me
+      summary: Put Targets
+      description: Enter targets from the user's clinician. Each value replaces only
+        its own field.
+      operationId: put_targets_v1_me_targets_put
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClinicianTargetsIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /v1/me/settings:
+    put:
+      tags:
+      - me
+      summary: Put Settings
+      description: Language and Ramadan mode. Answering the Ramadan offer (yes or
+        no) stops it for the year.
+      operationId: put_settings_v1_me_settings_put
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SettingsIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /v1/foods/search:
+    get:
+      tags:
+      - foods
+      summary: Search
+      description: 'Find foods by name or alias in English, Urdu or Roman Urdu, best
+        match first.
+
+
+        "chawal", "چاول" and "rice" all find plain rice. Small spelling mistakes still
+        match.'
+      operationId: search_v1_foods_search_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 60
+          description: Food name in any language
+          title: Q
+        description: Food name in any language
+      - name: lang
+        in: query
+        required: false
+        schema:
+          enum:
+          - en
+          - ur
+          - ur_roman
+          type: string
+          description: Language for names and portion labels
+          default: en
+          title: Lang
+        description: Language for names and portion labels
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 50
+          minimum: 1
+          default: 20
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FoodSearchOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/foods:
+    get:
+      tags:
+      - foods
+      summary: All Foods
+      description: 'The whole active food table, for the phone''s offline cache (DECISIONS
+        D6.9).
+
+
+        Send the last `ETag` as `If-None-Match`: an unchanged table answers `304`
+        with no body.'
+      operationId: all_foods_v1_foods_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: lang
+        in: query
+        required: false
+        schema:
+          enum:
+          - en
+          - ur
+          - ur_roman
+          type: string
+          default: en
+          title: Lang
+      - name: if-none-match
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: If-None-Match
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FoodListOut'
+        '304':
+          description: Not changed since the version in If-None-Match
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/meals/manual:
+    post:
+      tags:
+      - meals
+      summary: Log Manual Meal
+      description: 'Log a meal without a photo and get its verdict.
+
+
+        With `"save": false` the verdict comes back without logging the meal (the
+        result screen
+
+        shows it before "Save to diary"). Under-18 and pregnant users get verdict
+        `none`.'
+      operationId: log_manual_meal_v1_meals_manual_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ManualMealIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MealOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /v1/meals:
+    get:
+      tags:
+      - meals
+      summary: List Meals
+      description: Meal history, newest first, worded in the user's current language.
+      operationId: list_meals_v1_meals_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: from
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          description: 'Default: 6 days before `to`'
+          title: From
+        description: 'Default: 6 days before `to`'
+      - name: to
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          description: 'Default: today'
+          title: To
+        description: 'Default: today'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MealListOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/meals/{meal_id}:
+    delete:
+      tags:
+      - meals
+      summary: Delete Meal
+      description: Remove a meal from the diary; that day's summary is recounted.
+      operationId: delete_meal_v1_meals__meal_id__delete
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: meal_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Meal Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/summary/day:
+    get:
+      tags:
+      - meals
+      summary: Summary Day
+      description: A day's totals against targets, with its meals.
+      operationId: summary_day_v1_summary_day_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: date
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          description: 'Default: today'
+          title: Date
+        description: 'Default: today'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DayDetailOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/summary/week:
+    get:
+      tags:
+      - meals
+      summary: Summary Week
+      description: Seven daily summaries with green, yellow and red counts, oldest
+        first.
+      operationId: summary_week_v1_summary_week_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: end_date
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          description: Last day of the 7; default today
+          title: End Date
+        description: Last day of the 7; default today
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeekOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/scans:
+    post:
+      tags:
+      - scans
+      summary: Create Scan
+      description: 'Upload a meal photo and get a draft list of foods to confirm.
+
+
+        Answers within about 12 seconds. If the model is slower, the answer is `202`
+        with
+
+        status `pending`: poll `GET /v1/scans/{id}`. Nothing is logged until confirm.'
+      operationId: create_scan_v1_scans_post
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_create_scan_v1_scans_post'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScanOut'
+        '202':
+          description: Still analysing; poll GET /v1/scans/{id}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScanOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /v1/scans/{scan_id}:
+    get:
+      tags:
+      - scans
+      summary: Get Scan
+      description: A scan and its draft items.
+      operationId: get_scan_v1_scans__scan_id__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: scan_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Scan Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScanOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/scans/{scan_id}/confirm:
+    post:
+      tags:
+      - scans
+      summary: Confirm Scan
+      description: 'Save the user''s checked items and get the verdict (section 8).
+
+
+        Send each draft item''s `scan_item_id`. Flagged items the user left unchanged
+        are judged
+
+        on the high end (x1.25) and the result says "estimate".'
+      operationId: confirm_scan_v1_scans__scan_id__confirm_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: scan_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Scan Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MealOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    Body_create_scan_v1_scans_post:
+      properties:
+        image:
+          type: string
+          format: binary
+          contentMediaType: application/octet-stream
+          title: Image
+          description: 'Meal photo: JPEG, PNG or WebP, up to 10 MB'
+        meal_type:
+          type: string
+          enum:
+          - breakfast
+          - lunch
+          - dinner
+          - snack
+          - suhoor
+          - iftar
+          - night_snack
+          title: Meal Type
+        taken_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Taken At
+          description: When the photo was taken, for photos queued offline (at most
+            7 days)
+      type: object
+      required:
+      - image
+      - meal_type
+      title: Body_create_scan_v1_scans_post
+    BudgetOut:
+      properties:
+        meal_type:
+          type: string
+          enum:
+          - breakfast
+          - lunch
+          - dinner
+          - snack
+          - suhoor
+          - iftar
+          - night_snack
+          title: Meal Type
+        kcal:
+          type: integer
+          title: Kcal
+        carbs_g:
+          type: integer
+          title: Carbs G
+        sugar_limit_g:
+          type: number
+          title: Sugar Limit G
+          description: For sugar from sweets and drinks
+      type: object
+      required:
+      - meal_type
+      - kcal
+      - carbs_g
+      - sugar_limit_g
+      title: BudgetOut
+    CachedFoodOut:
+      properties:
+        code:
+          type: string
+          title: Code
+        name:
+          type: string
+          title: Name
+          description: Name in the requested language
+        name_en:
+          type: string
+          title: Name En
+        name_ur:
+          type: string
+          title: Name Ur
+        name_roman:
+          type: string
+          title: Name Roman
+        category:
+          type: string
+          title: Category
+        verified:
+          type: boolean
+          title: Verified
+          description: False means estimated values; the app shows a tag
+        is_fallback:
+          type: boolean
+          title: Is Fallback
+        fat_adjustable:
+          type: boolean
+          title: Fat Adjustable
+          description: User can set oil level low, medium or high
+        gi:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Gi
+        per_100g:
+          $ref: '#/components/schemas/Nutrients'
+        portions:
+          items:
+            $ref: '#/components/schemas/PortionOut'
+          type: array
+          title: Portions
+        search_names:
+          items:
+            type: string
+          type: array
+          title: Search Names
+          description: Every name and alias, normalised like the server's search (offline
+            search)
+      type: object
+      required:
+      - code
+      - name
+      - name_en
+      - name_ur
+      - name_roman
+      - category
+      - verified
+      - is_fallback
+      - fat_adjustable
+      - gi
+      - per_100g
+      - portions
+      - search_names
+      title: CachedFoodOut
+    ClinicianTargetsIn:
+      properties:
+        kcal_day:
+          anyOf:
+          - type: number
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+          - type: 'null'
+          title: Kcal Day
+        carbs_g_day:
+          anyOf:
+          - type: number
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+          - type: 'null'
+          title: Carbs G Day
+        sugar_g_day:
+          anyOf:
+          - type: number
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+          - type: 'null'
+          title: Sugar G Day
+        fat_g_day:
+          anyOf:
+          - type: number
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+          - type: 'null'
+          title: Fat G Day
+        fiber_g_day:
+          anyOf:
+          - type: number
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+          - type: 'null'
+          title: Fiber G Day
+        sodium_mg_day:
+          anyOf:
+          - type: number
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+          - type: 'null'
+          title: Sodium Mg Day
+        carbs_g_meal_max:
+          anyOf:
+          - type: number
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+          - type: 'null'
+          title: Carbs G Meal Max
+        clear:
+          items:
+            type: string
+            enum:
+            - kcal_day
+            - carbs_g_day
+            - sugar_g_day
+            - fat_g_day
+            - fiber_g_day
+            - sodium_mg_day
+            - carbs_g_meal_max
+          type: array
+          title: Clear
+          description: Fields to return to the calculated value
+      type: object
+      title: ClinicianTargetsIn
+      description: Values from the user's clinician. Each one replaces its calculated
+        value.
+    ConfirmIn:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/ConfirmItemIn'
+          type: array
+          maxItems: 20
+          minItems: 1
+          title: Items
+        meal_type:
+          anyOf:
+          - type: string
+            enum:
+            - breakfast
+            - lunch
+            - dinner
+            - snack
+            - suhoor
+            - iftar
+            - night_snack
+          - type: 'null'
+          title: Meal Type
+          description: 'Default: the scan''s meal type'
+        save:
+          type: boolean
+          title: Save
+          description: 'False: get the verdict without logging'
+          default: true
+      type: object
+      required:
+      - items
+      title: ConfirmIn
+    ConfirmItemIn:
+      properties:
+        food_code:
+          type: string
+          maxLength: 64
+          minLength: 2
+          title: Food Code
+          examples:
+          - roti_wheat
+        grams:
+          anyOf:
+          - type: number
+            maximum: 2000.0
+            exclusiveMinimum: 0.0
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+          - type: 'null'
+          title: Grams
+        portion_unit:
+          anyOf:
+          - type: string
+            maxLength: 32
+          - type: 'null'
+          title: Portion Unit
+          examples:
+          - roti
+        portion_count:
+          anyOf:
+          - type: number
+            maximum: 20.0
+            exclusiveMinimum: 0.0
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+          - type: 'null'
+          title: Portion Count
+          examples:
+          - 2
+        fat_level:
+          anyOf:
+          - type: string
+            enum:
+            - low
+            - medium
+            - high
+          - type: 'null'
+          title: Fat Level
+          description: Oil level; curries and fried foods only
+        scan_item_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Scan Item Id
+          description: The draft item this came from; leave out for items the user
+            added
+      type: object
+      required:
+      - food_code
+      title: ConfirmItemIn
+    DayDetailOut:
+      properties:
+        date:
+          type: string
+          format: date
+          title: Date
+        kcal:
+          type: integer
+          title: Kcal
+        carbs_g:
+          type: integer
+          title: Carbs G
+        sugar_g:
+          type: integer
+          title: Sugar G
+        meals_count:
+          type: integer
+          title: Meals Count
+        green_count:
+          type: integer
+          title: Green Count
+        yellow_count:
+          type: integer
+          title: Yellow Count
+        red_count:
+          type: integer
+          title: Red Count
+        kcal_target:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Kcal Target
+        carbs_target:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Carbs Target
+        sugar_target:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Sugar Target
+        kcal_left:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Kcal Left
+        carbs_left:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Carbs Left
+        meals:
+          items:
+            $ref: '#/components/schemas/MealOut'
+          type: array
+          title: Meals
+      type: object
+      required:
+      - date
+      - kcal
+      - carbs_g
+      - sugar_g
+      - meals_count
+      - green_count
+      - yellow_count
+      - red_count
+      - kcal_target
+      - carbs_target
+      - sugar_target
+      - kcal_left
+      - carbs_left
+      - meals
+      title: DayDetailOut
+    DayOut:
+      properties:
+        date:
+          type: string
+          format: date
+          title: Date
+        kcal:
+          type: integer
+          title: Kcal
+        carbs_g:
+          type: integer
+          title: Carbs G
+        kcal_target:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Kcal Target
+        carbs_target:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Carbs Target
+        kcal_left:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Kcal Left
+        carbs_left:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Carbs Left
+      type: object
+      required:
+      - date
+      - kcal
+      - carbs_g
+      - kcal_target
+      - carbs_target
+      - kcal_left
+      - carbs_left
+      title: DayOut
+      description: The day including this meal.
+    DaySummaryOut:
+      properties:
+        date:
+          type: string
+          format: date
+          title: Date
+        kcal:
+          type: integer
+          title: Kcal
+        carbs_g:
+          type: integer
+          title: Carbs G
+        sugar_g:
+          type: integer
+          title: Sugar G
+        meals_count:
+          type: integer
+          title: Meals Count
+        green_count:
+          type: integer
+          title: Green Count
+        yellow_count:
+          type: integer
+          title: Yellow Count
+        red_count:
+          type: integer
+          title: Red Count
+        kcal_target:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Kcal Target
+        carbs_target:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Carbs Target
+        sugar_target:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Sugar Target
+        kcal_left:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Kcal Left
+        carbs_left:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Carbs Left
+      type: object
+      required:
+      - date
+      - kcal
+      - carbs_g
+      - sugar_g
+      - meals_count
+      - green_count
+      - yellow_count
+      - red_count
+      - kcal_target
+      - carbs_target
+      - sugar_target
+      - kcal_left
+      - carbs_left
+      title: DaySummaryOut
+    EligibilityOut:
+      properties:
+        eligible:
+          type: boolean
+          title: Eligible
+        reason:
+          anyOf:
+          - type: string
+            enum:
+            - no_profile
+            - under_18
+            - pregnant
+          - type: 'null'
+          title: Reason
+        message:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Message
+      type: object
+      required:
+      - eligible
+      title: EligibilityOut
+    FoodListOut:
+      properties:
+        version:
+          type: string
+          title: Version
+          description: Changes whenever the food table changes (also the ETag)
+        lang:
+          type: string
+          enum:
+          - en
+          - ur
+          - ur_roman
+          title: Lang
+        foods:
+          items:
+            $ref: '#/components/schemas/CachedFoodOut'
+          type: array
+          title: Foods
+      type: object
+      required:
+      - version
+      - lang
+      - foods
+      title: FoodListOut
+    FoodOut:
+      properties:
+        code:
+          type: string
+          title: Code
+        name:
+          type: string
+          title: Name
+          description: Name in the requested language
+        name_en:
+          type: string
+          title: Name En
+        name_ur:
+          type: string
+          title: Name Ur
+        name_roman:
+          type: string
+          title: Name Roman
+        category:
+          type: string
+          title: Category
+        verified:
+          type: boolean
+          title: Verified
+          description: False means estimated values; the app shows a tag
+        is_fallback:
+          type: boolean
+          title: Is Fallback
+        fat_adjustable:
+          type: boolean
+          title: Fat Adjustable
+          description: User can set oil level low, medium or high
+        gi:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Gi
+        per_100g:
+          $ref: '#/components/schemas/Nutrients'
+        portions:
+          items:
+            $ref: '#/components/schemas/PortionOut'
+          type: array
+          title: Portions
+      type: object
+      required:
+      - code
+      - name
+      - name_en
+      - name_ur
+      - name_roman
+      - category
+      - verified
+      - is_fallback
+      - fat_adjustable
+      - gi
+      - per_100g
+      - portions
+      title: FoodOut
+    FoodSearchOut:
+      properties:
+        query:
+          type: string
+          title: Query
+        lang:
+          type: string
+          enum:
+          - en
+          - ur
+          - ur_roman
+          title: Lang
+        results:
+          items:
+            $ref: '#/components/schemas/FoodOut'
+          type: array
+          title: Results
+      type: object
+      required:
+      - query
+      - lang
+      - results
+      title: FoodSearchOut
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    HealthOut:
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+          - degraded
+          title: Status
+        database:
+          type: string
+          enum:
+          - ok
+          - unavailable
+          title: Database
+        version:
+          type: string
+          title: Version
+      type: object
+      required:
+      - status
+      - database
+      - version
+      title: HealthOut
+    ManualMealIn:
+      properties:
+        meal_type:
+          type: string
+          enum:
+          - breakfast
+          - lunch
+          - dinner
+          - snack
+          - suhoor
+          - iftar
+          - night_snack
+          title: Meal Type
+        items:
+          items:
+            $ref: '#/components/schemas/MealItemIn'
+          type: array
+          maxItems: 20
+          minItems: 1
+          title: Items
+        logged_on:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Logged On
+          description: Day the meal counts for; default today
+        save:
+          type: boolean
+          title: Save
+          description: 'False: get the verdict without logging (D3.11)'
+          default: true
+      type: object
+      required:
+      - meal_type
+      - items
+      title: ManualMealIn
+    MeOut:
+      properties:
+        user:
+          $ref: '#/components/schemas/UserOut'
+        settings:
+          $ref: '#/components/schemas/SettingsOut'
+        profile:
+          anyOf:
+          - $ref: '#/components/schemas/ProfileOut'
+          - type: 'null'
+        eligibility:
+          $ref: '#/components/schemas/EligibilityOut'
+        targets:
+          anyOf:
+          - $ref: '#/components/schemas/TargetsOut'
+          - type: 'null'
+        meal_budgets:
+          items:
+            $ref: '#/components/schemas/MealBudgetOut'
+          type: array
+          title: Meal Budgets
+        warnings:
+          items:
+            $ref: '#/components/schemas/WarningOut'
+          type: array
+          title: Warnings
+        rules_version:
+          type: string
+          title: Rules Version
+      type: object
+      required:
+      - user
+      - settings
+      - profile
+      - eligibility
+      - targets
+      - meal_budgets
+      - warnings
+      - rules_version
+      title: MeOut
+    MealBudgetOut:
+      properties:
+        meal_type:
+          type: string
+          title: Meal Type
+        share_pct:
+          type: number
+          title: Share Pct
+        kcal:
+          type: integer
+          title: Kcal
+        carbs_g:
+          type: integer
+          title: Carbs G
+      type: object
+      required:
+      - meal_type
+      - share_pct
+      - kcal
+      - carbs_g
+      title: MealBudgetOut
+    MealItemIn:
+      properties:
+        food_code:
+          type: string
+          maxLength: 64
+          minLength: 2
+          title: Food Code
+          examples:
+          - roti_wheat
+        grams:
+          anyOf:
+          - type: number
+            maximum: 2000.0
+            exclusiveMinimum: 0.0
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+          - type: 'null'
+          title: Grams
+        portion_unit:
+          anyOf:
+          - type: string
+            maxLength: 32
+          - type: 'null'
+          title: Portion Unit
+          examples:
+          - roti
+        portion_count:
+          anyOf:
+          - type: number
+            maximum: 20.0
+            exclusiveMinimum: 0.0
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+          - type: 'null'
+          title: Portion Count
+          examples:
+          - 2
+        fat_level:
+          anyOf:
+          - type: string
+            enum:
+            - low
+            - medium
+            - high
+          - type: 'null'
+          title: Fat Level
+          description: Oil level; curries and fried foods only
+      type: object
+      required:
+      - food_code
+      title: MealItemIn
+      description: A food by its code, with either grams or a portion in a local unit
+        (D3.12).
+    MealItemOut:
+      properties:
+        food_code:
+          type: string
+          title: Food Code
+        name:
+          type: string
+          title: Name
+        category:
+          type: string
+          title: Category
+        verified:
+          type: boolean
+          title: Verified
+          description: 'False: estimated food values; show a tag'
+        grams:
+          type: number
+          title: Grams
+        portion_unit:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Portion Unit
+        portion_count:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Portion Count
+        fat_level:
+          anyOf:
+          - type: string
+            enum:
+            - low
+            - medium
+            - high
+          - type: 'null'
+          title: Fat Level
+        kcal:
+          type: integer
+          title: Kcal
+        carbs_g:
+          type: number
+          title: Carbs G
+        sugar_g:
+          type: number
+          title: Sugar G
+      type: object
+      required:
+      - food_code
+      - name
+      - category
+      - verified
+      - grams
+      - portion_unit
+      - portion_count
+      - fat_level
+      - kcal
+      - carbs_g
+      - sugar_g
+      title: MealItemOut
+    MealListOut:
+      properties:
+        meals:
+          items:
+            $ref: '#/components/schemas/MealOut'
+          type: array
+          title: Meals
+      type: object
+      required:
+      - meals
+      title: MealListOut
+    MealOut:
+      properties:
+        id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Id
+          description: Null when save was false
+        saved:
+          type: boolean
+          title: Saved
+        meal_type:
+          type: string
+          enum:
+          - breakfast
+          - lunch
+          - dinner
+          - snack
+          - suhoor
+          - iftar
+          - night_snack
+          title: Meal Type
+        logged_on:
+          type: string
+          format: date
+          title: Logged On
+        items:
+          items:
+            $ref: '#/components/schemas/MealItemOut'
+          type: array
+          title: Items
+        totals:
+          $ref: '#/components/schemas/NutrientTotals'
+        verdict:
+          $ref: '#/components/schemas/VerdictOut'
+        budget:
+          anyOf:
+          - $ref: '#/components/schemas/BudgetOut'
+          - type: 'null'
+        day:
+          $ref: '#/components/schemas/DayOut'
+        has_estimated_foods:
+          type: boolean
+          title: Has Estimated Foods
+        rules_version:
+          type: string
+          title: Rules Version
+      type: object
+      required:
+      - id
+      - saved
+      - meal_type
+      - logged_on
+      - items
+      - totals
+      - verdict
+      - budget
+      - day
+      - has_estimated_foods
+      - rules_version
+      title: MealOut
+    NutrientTotals:
+      properties:
+        kcal:
+          type: integer
+          title: Kcal
+        carbs_g:
+          type: number
+          title: Carbs G
+        sugar_g:
+          type: number
+          title: Sugar G
+        fiber_g:
+          type: number
+          title: Fiber G
+        protein_g:
+          type: number
+          title: Protein G
+        fat_g:
+          type: number
+          title: Fat G
+        sodium_mg:
+          type: integer
+          title: Sodium Mg
+      type: object
+      required:
+      - kcal
+      - carbs_g
+      - sugar_g
+      - fiber_g
+      - protein_g
+      - fat_g
+      - sodium_mg
+      title: NutrientTotals
+    Nutrients:
+      properties:
+        kcal:
+          type: number
+          title: Kcal
+        carbs_g:
+          type: number
+          title: Carbs G
+        sugar_g:
+          type: number
+          title: Sugar G
+        fiber_g:
+          type: number
+          title: Fiber G
+        protein_g:
+          type: number
+          title: Protein G
+        fat_g:
+          type: number
+          title: Fat G
+        sodium_mg:
+          type: number
+          title: Sodium Mg
+      type: object
+      required:
+      - kcal
+      - carbs_g
+      - sugar_g
+      - fiber_g
+      - protein_g
+      - fat_g
+      - sodium_mg
+      title: Nutrients
+      description: Per 100 g as eaten. carbs_g is available carbohydrate, excluding
+        fibre.
+    OtpRequestIn:
+      properties:
+        email:
+          anyOf:
+          - type: string
+            maxLength: 254
+          - type: 'null'
+          title: Email
+          examples:
+          - ayesha@example.com
+        phone:
+          anyOf:
+          - type: string
+            maxLength: 20
+          - type: 'null'
+          title: Phone
+          description: Not enabled yet (SMS)
+      type: object
+      title: OtpRequestIn
+    OtpVerifyIn:
+      properties:
+        email:
+          anyOf:
+          - type: string
+            maxLength: 254
+          - type: 'null'
+          title: Email
+          examples:
+          - ayesha@example.com
+        phone:
+          anyOf:
+          - type: string
+            maxLength: 20
+          - type: 'null'
+          title: Phone
+          description: Not enabled yet (SMS)
+        code:
+          type: string
+          pattern: ^\s*\d{6}\s*$
+          title: Code
+          examples:
+          - '123456'
+        consent:
+          type: boolean
+          title: Consent
+          description: Privacy notice accepted (needed for a new user)
+          default: false
+        language:
+          anyOf:
+          - type: string
+            enum:
+            - en
+            - ur
+            - ur_roman
+          - type: 'null'
+          title: Language
+          description: Language for a new user
+      type: object
+      required:
+      - code
+      title: OtpVerifyIn
+    PortionOut:
+      properties:
+        unit:
+          type: string
+          title: Unit
+          description: Unit code, for example roti, katori, plate_medium
+        label:
+          type: string
+          title: Label
+          description: Unit label in the requested language
+        grams:
+          type: number
+          title: Grams
+        is_default:
+          type: boolean
+          title: Is Default
+      type: object
+      required:
+      - unit
+      - label
+      - grams
+      - is_default
+      title: PortionOut
+    ProfileIn:
+      properties:
+        birth_year:
+          type: integer
+          maximum: 2100.0
+          minimum: 1900.0
+          title: Birth Year
+          examples:
+          - 1980
+        sex:
+          type: string
+          enum:
+          - male
+          - female
+          title: Sex
+        height_cm:
+          anyOf:
+          - type: number
+            maximum: 250.0
+            minimum: 50.0
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d{0,1}0*$
+          title: Height Cm
+        weight_kg:
+          anyOf:
+          - type: number
+            maximum: 350.0
+            minimum: 20.0
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d{0,1}0*$
+          title: Weight Kg
+        activity_level:
+          type: string
+          enum:
+          - sedentary
+          - light
+          - moderate
+          - active
+          title: Activity Level
+        diabetes_type:
+          type: string
+          enum:
+          - type1
+          - type2
+          - prediabetes
+          - gestational
+          - other
+          title: Diabetes Type
+        goal:
+          type: string
+          enum:
+          - lose
+          - maintain
+          - gain
+          title: Goal
+        uses_insulin:
+          type: boolean
+          title: Uses Insulin
+          default: false
+        is_pregnant:
+          type: boolean
+          title: Is Pregnant
+          default: false
+        language:
+          anyOf:
+          - type: string
+            enum:
+            - en
+            - ur
+            - ur_roman
+          - type: 'null'
+          title: Language
+          description: Change the app language
+      type: object
+      required:
+      - birth_year
+      - sex
+      - height_cm
+      - weight_kg
+      - activity_level
+      - diabetes_type
+      - goal
+      title: ProfileIn
+    ProfileOut:
+      properties:
+        birth_year:
+          type: integer
+          title: Birth Year
+        age:
+          type: integer
+          title: Age
+          description: Current year minus birth year
+        sex:
+          type: string
+          enum:
+          - male
+          - female
+          title: Sex
+        height_cm:
+          type: number
+          title: Height Cm
+        weight_kg:
+          type: number
+          title: Weight Kg
+        activity_level:
+          type: string
+          enum:
+          - sedentary
+          - light
+          - moderate
+          - active
+          title: Activity Level
+        diabetes_type:
+          type: string
+          enum:
+          - type1
+          - type2
+          - prediabetes
+          - gestational
+          - other
+          title: Diabetes Type
+        goal:
+          type: string
+          enum:
+          - lose
+          - maintain
+          - gain
+          title: Goal
+        uses_insulin:
+          type: boolean
+          title: Uses Insulin
+        is_pregnant:
+          type: boolean
+          title: Is Pregnant
+      type: object
+      required:
+      - birth_year
+      - age
+      - sex
+      - height_cm
+      - weight_kg
+      - activity_level
+      - diabetes_type
+      - goal
+      - uses_insulin
+      - is_pregnant
+      title: ProfileOut
+    ReasonCode:
+      properties:
+        code:
+          type: string
+          title: Code
+        params:
+          additionalProperties:
+            type: integer
+          type: object
+          title: Params
+      type: object
+      required:
+      - code
+      - params
+      title: ReasonCode
+    RefreshIn:
+      properties:
+        refresh_token:
+          type: string
+          maxLength: 200
+          minLength: 20
+          title: Refresh Token
+      type: object
+      required:
+      - refresh_token
+      title: RefreshIn
+    ScanItemOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        position:
+          type: integer
+          title: Position
+        food:
+          $ref: '#/components/schemas/FoodOut'
+          description: Food table entry, with portions for the stepper
+        grams:
+          type: number
+          title: Grams
+        portion_unit:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Portion Unit
+        portion_count:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Portion Count
+        fat_level:
+          anyOf:
+          - type: string
+            enum:
+            - low
+            - medium
+            - high
+          - type: 'null'
+          title: Fat Level
+        confidence:
+          type: number
+          title: Confidence
+        flagged:
+          type: boolean
+          title: Flagged
+          description: Show a small 'check this' badge (section 9)
+        flag_reasons:
+          items:
+            type: string
+            enum:
+            - low_confidence
+            - size_uncertain
+            - unusual_amount
+            - not_recognised
+          type: array
+          title: Flag Reasons
+        is_unknown:
+          type: boolean
+          title: Is Unknown
+          description: Not recognised; a generic food of its group was used
+      type: object
+      required:
+      - id
+      - position
+      - food
+      - grams
+      - portion_unit
+      - portion_count
+      - fat_level
+      - confidence
+      - flagged
+      - flag_reasons
+      - is_unknown
+      title: ScanItemOut
+      description: One food the model found, mapped to the food table. The model's
+        own words are not sent.
+    ScanOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        status:
+          type: string
+          enum:
+          - pending
+          - ready
+          - needs_manual_entry
+          - failed
+          title: Status
+        meal_type:
+          type: string
+          enum:
+          - breakfast
+          - lunch
+          - dinner
+          - snack
+          - suhoor
+          - iftar
+          - night_snack
+          title: Meal Type
+        taken_at:
+          type: string
+          format: date-time
+          title: Taken At
+        not_food:
+          type: boolean
+          title: Not Food
+          description: Open the confirm screen empty, with search
+        error_code:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Error Code
+          description: invalid_model_output or model_unavailable
+        items:
+          items:
+            $ref: '#/components/schemas/ScanItemOut'
+          type: array
+          title: Items
+        confirmed_meal_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Confirmed Meal Id
+      type: object
+      required:
+      - id
+      - status
+      - meal_type
+      - taken_at
+      - not_food
+      - error_code
+      - items
+      - confirmed_meal_id
+      title: ScanOut
+    SettingsIn:
+      properties:
+        language:
+          anyOf:
+          - type: string
+            enum:
+            - en
+            - ur
+            - ur_roman
+          - type: 'null'
+          title: Language
+        ramadan_mode:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Ramadan Mode
+        dismiss_ramadan_prompt:
+          type: boolean
+          title: Dismiss Ramadan Prompt
+          description: The user said no to the offer
+          default: false
+      type: object
+      title: SettingsIn
+    SettingsOut:
+      properties:
+        ramadan_mode:
+          type: boolean
+          title: Ramadan Mode
+          description: Meal slots are suhoor, iftar and night snack
+        is_ramadan:
+          type: boolean
+          title: Is Ramadan
+          description: Ramadan today (Umm al-Qura calendar)
+        ramadan_prompt_due:
+          type: boolean
+          title: Ramadan Prompt Due
+          description: 'Ramadan has started and the user has not been asked this year:
+            offer it'
+        hijri_date:
+          type: string
+          title: Hijri Date
+          description: Today in the Hijri calendar, YYYY-MM-DD
+      type: object
+      required:
+      - ramadan_mode
+      - is_ramadan
+      - ramadan_prompt_due
+      - hijri_date
+      title: SettingsOut
+    TargetsOut:
+      properties:
+        kcal_day:
+          type: integer
+          title: Kcal Day
+        carbs_g_day:
+          type: integer
+          title: Carbs G Day
+        sugar_g_day:
+          type: integer
+          title: Sugar G Day
+          description: Upper limit for free sugar
+        fat_g_day:
+          type: integer
+          title: Fat G Day
+        fiber_g_day:
+          type: integer
+          title: Fiber G Day
+          description: At least this much
+        sodium_mg_day:
+          type: integer
+          title: Sodium Mg Day
+          description: Upper limit
+        carbs_g_meal_max:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Carbs G Meal Max
+        source:
+          type: string
+          enum:
+          - calculated
+          - clinician
+          title: Source
+        clinician_fields:
+          items:
+            type: string
+          type: array
+          title: Clinician Fields
+          description: Fields set from the clinician's plan
+        floor_applied:
+          type: boolean
+          title: Floor Applied
+          description: Calories raised to the safe minimum
+      type: object
+      required:
+      - kcal_day
+      - carbs_g_day
+      - sugar_g_day
+      - fat_g_day
+      - fiber_g_day
+      - sodium_mg_day
+      - carbs_g_meal_max
+      - source
+      - clinician_fields
+      - floor_applied
+      title: TargetsOut
+    TokensOut:
+      properties:
+        access_token:
+          type: string
+          title: Access Token
+        refresh_token:
+          type: string
+          title: Refresh Token
+        token_type:
+          type: string
+          title: Token Type
+          default: bearer
+        expires_in:
+          type: integer
+          title: Expires In
+          description: Seconds until the access token expires
+        is_new_user:
+          type: boolean
+          title: Is New User
+          default: false
+        user:
+          $ref: '#/components/schemas/UserOut'
+      type: object
+      required:
+      - access_token
+      - refresh_token
+      - expires_in
+      - user
+      title: TokensOut
+    UserOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        email:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Email
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone
+        language:
+          type: string
+          enum:
+          - en
+          - ur
+          - ur_roman
+          title: Language
+        consent_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Consent At
+      type: object
+      required:
+      - id
+      - email
+      - phone
+      - language
+      - consent_at
+      title: UserOut
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    VerdictOut:
+      properties:
+        code:
+          type: string
+          enum:
+          - green
+          - yellow
+          - red
+          - none
+          title: Code
+        label:
+          type: string
+          title: Label
+          description: Short words that go with the colour (section 9)
+        reasons:
+          items:
+            type: string
+          type: array
+          title: Reasons
+          description: Up to two, most serious first, in the user's language
+        reason_codes:
+          items:
+            $ref: '#/components/schemas/ReasonCode'
+          type: array
+          title: Reason Codes
+        swap:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Swap
+        swap_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Swap Id
+        notes:
+          items:
+            type: string
+          type: array
+          title: Notes
+          description: Insulin note, estimate note, help card, footer
+        note_codes:
+          items:
+            type: string
+          type: array
+          title: Note Codes
+        is_estimate:
+          type: boolean
+          title: Is Estimate
+        kcal_range:
+          anyOf:
+          - prefixItems:
+            - type: integer
+            - type: integer
+            type: array
+            maxItems: 2
+            minItems: 2
+          - type: 'null'
+          title: Kcal Range
+          description: Best estimate to high end
+        carbs_range:
+          anyOf:
+          - prefixItems:
+            - type: integer
+            - type: integer
+            type: array
+            maxItems: 2
+            minItems: 2
+          - type: 'null'
+          title: Carbs Range
+      type: object
+      required:
+      - code
+      - label
+      - reasons
+      - reason_codes
+      - swap
+      - swap_id
+      - notes
+      - note_codes
+      - is_estimate
+      - kcal_range
+      - carbs_range
+      title: VerdictOut
+    WarningOut:
+      properties:
+        code:
+          type: string
+          title: Code
+        message:
+          type: string
+          title: Message
+      type: object
+      required:
+      - code
+      - message
+      title: WarningOut
+    WeekOut:
+      properties:
+        end_date:
+          type: string
+          format: date
+          title: End Date
+        days:
+          items:
+            $ref: '#/components/schemas/DaySummaryOut'
+          type: array
+          title: Days
+      type: object
+      required:
+      - end_date
+      - days
+      title: WeekOut
+  securitySchemes:
+    HTTPBearer:
+      type: http
+      description: Access token from /v1/auth/otp/verify
+      scheme: bearer
