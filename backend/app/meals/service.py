@@ -7,6 +7,7 @@ from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import delete, func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.core import clock
@@ -163,13 +164,40 @@ def _profile_and_targets(session: Session, user: User):
 # ---------------------------------------------------------------- logging
 
 
+def _by_client_ref(session: Session, user: User, client_ref: str) -> MealLog | None:
+    return session.scalar(
+        select(MealLog)
+        .where(MealLog.user_id == user.id, MealLog.client_ref == client_ref)
+        .options(selectinload(MealLog.items).selectinload(MealLogItem.food))
+    )
+
+
 def log_meal(session: Session, user: User, body: ManualMealIn) -> MealOut:
     day = check_day(body.logged_on or today())
     _profile_and_targets(session, user)  # profile_required before anything else
+    if body.save and body.client_ref:
+        # Sent again from the app's offline queue (an answer was lost): no second copy.
+        existing = _by_client_ref(session, user, body.client_ref)
+        if existing is not None:
+            return meal_out(existing, user, saved=True)
     resolved = resolve_items(session, body.items)
-    return log_items(
-        session, user, meal_type=body.meal_type, day=day, resolved=resolved, save=body.save
-    )
+    try:
+        return log_items(
+            session,
+            user,
+            meal_type=body.meal_type,
+            day=day,
+            resolved=resolved,
+            save=body.save,
+            client_ref=body.client_ref if body.save else None,
+        )
+    except IntegrityError:
+        # The same meal arrived twice at the same moment; the other request saved it.
+        session.rollback()
+        existing = _by_client_ref(session, user, body.client_ref or "")
+        if existing is None:
+            raise
+        return meal_out(existing, user, saved=True)
 
 
 def log_items(
@@ -181,6 +209,7 @@ def log_items(
     resolved: list[Resolved],
     save: bool,
     scan_id: uuid.UUID | None = None,
+    client_ref: str | None = None,
 ) -> MealOut:
     """Judge a meal and, when `save` is true, log it and recount the day."""
     rules, swaps = get_rules(), get_swaps()
@@ -203,6 +232,7 @@ def log_items(
         meal_type=meal_type,
         logged_on=day,
         rules_version=rules.version,
+        client_ref=client_ref,
         **_stored_judgement(totals, judgement),
     )
     log.items = [

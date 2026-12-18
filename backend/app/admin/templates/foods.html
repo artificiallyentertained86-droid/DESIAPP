@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Foods · DesiPlate admin{% endblock %}
+{% block content %}
+<div class="bar">
+  <h1>Foods <span class="muted">({{ foods|length }} shown · {{ verified_count }} of {{ total }} verified)</span></h1>
+  <div class="actions">
+    <a class="button" href="/admin/foods/new">Add a food</a>
+    <a class="button secondary" href="/admin/foods.csv">Download CSV</a>
+  </div>
+</div>
+<form method="get" action="/admin/foods" class="filters">
+  <input name="q" placeholder="Search by name or code" value="{{ q }}">
+  <select name="verified">
+    <option value="" {% if not verified %}selected{% endif %}>All</option>
+    <option value="no" {% if verified == 'no' %}selected{% endif %}>Not verified</option>
+    <option value="yes" {% if verified == 'yes' %}selected{% endif %}>Verified</option>
+  </select>
+  <select name="category">
+    <option value="">All categories</option>
+    {% for c in categories %}<option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <button type="submit">Filter</button>
+</form>
+<table class="list">
+  <thead><tr><th>Food</th><th>Category</th><th class="num">kcal</th><th class="num">Carbs</th><th class="num">Sugar</th><th>Status</th><th>Last change</th></tr></thead>
+  <tbody>
+  {% for f in foods %}
+  <tr{% if not f.active %} class="inactive"{% endif %}>
+    <td><a href="/admin/foods/{{ f.code }}">{{ f.name_en }}</a><br><span class="muted">{{ f.name_roman }} · <span lang="ur" dir="rtl">{{ f.name_ur }}</span> · {{ f.code }}</span></td>
+    <td>{{ f.category }}</td>
+    <td class="num">{{ f.kcal_100g|round|int }}</td>
+    <td class="num">{{ f.carbs_100g|num }}</td>
+    <td class="num">{{ f.sugar_100g|num }}</td>
+    <td>{% if f.verified %}<span class="tag ok">Verified</span>{% else %}<span class="tag warn">Not verified</span>{% endif %}{% if not f.active %} <span class="tag">Inactive</span>{% endif %}</td>
+    <td class="muted">{{ f.updated_at.strftime('%d %b %Y') }}{% if f.verified_by %}<br>by {{ f.verified_by }}{% endif %}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7" class="muted">No foods match.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="muted">Values are per 100 g as eaten. Carbs exclude fibre.</p>
+{% endblock %}

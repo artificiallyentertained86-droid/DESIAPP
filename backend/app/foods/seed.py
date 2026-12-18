@@ -94,6 +94,7 @@ class ImportReport:
     updated: int = 0
     deactivated: int = 0
     total: int = 0
+    kept_admin_edits: int = 0  # foods changed in the admin page, left as they are (D7.13)
 
 
 def load_units(path: Path = DEFAULT_UNITS_CSV) -> dict[str, UnitLabels]:
@@ -294,11 +295,99 @@ def parse_foods(
     return foods
 
 
+def parse_row(row: dict[str, str], units: dict[str, UnitLabels]) -> tuple[FoodSpec, list[str]]:
+    """Check one food given as CSV cells (the admin page uses this too). Returns problems."""
+    problems: list[str] = []
+    spec = _parse_row(row, units, problems)
+    return spec, problems
+
+
+def apply_spec(session: Session, food: Food, spec: FoodSpec, units: dict[str, UnitLabels]) -> None:
+    """Copy a checked food onto its row, replacing its names, aliases and portions."""
+    food.code = spec.code
+    food.name_en = spec.name_en
+    food.name_ur = spec.name_ur
+    food.name_roman = spec.name_roman
+    food.category = spec.category
+    for column, value in spec.nutrients.items():
+        setattr(food, column, value)
+    food.gi = spec.gi
+    food.fat_adjustable = spec.fat_adjustable
+    food.is_fallback = spec.is_fallback
+    food.verified = spec.verified
+    food.data_source = spec.data_source
+    food.notes = spec.notes
+
+    food.aliases.clear()
+    food.portions.clear()
+    session.flush()  # remove old rows before re-adding (unique constraints)
+    seen: set[str] = set()
+    for text, language in spec.aliases:
+        norm = normalize(text)
+        if norm and norm not in seen:  # one search name per spelling
+            seen.add(norm)
+            food.aliases.append(FoodAlias(alias=text, alias_norm=norm, language=language))
+    food.portions.extend(
+        FoodPortion(
+            unit=p.unit,
+            label_en=units[p.unit].en,
+            label_ur=units[p.unit].ur,
+            label_roman=units[p.unit].roman,
+            grams=p.grams,
+            is_default=p.is_default,
+        )
+        for p in spec.portions
+    )
+
+
+def _number(value: Decimal | None) -> str:
+    if value is None:
+        return ""
+    return format(value.normalize(), "f") if value == value.to_integral() else str(value)
+
+
+def food_row(food: Food) -> dict[str, str]:
+    """A food as CSV cells in the seed format (the reverse of parse_row)."""
+    own = {food.name_en, food.name_roman, food.name_ur}
+
+    def extra(language: str) -> str:
+        return "|".join(
+            a.alias for a in food.aliases if a.language == language and a.alias not in own
+        )
+
+    yes = {True: "yes", False: "no"}
+    return {
+        "code": food.code,
+        "name_en": food.name_en,
+        "name_roman": food.name_roman,
+        "name_ur": food.name_ur,
+        "category": food.category,
+        **{column: _number(getattr(food, column)) for column in _RANGES},
+        "gi": "" if food.gi is None else str(food.gi),
+        "fat_adjustable": yes[food.fat_adjustable],
+        "is_fallback": yes[food.is_fallback],
+        "verified": yes[food.verified],
+        "portions": "|".join(
+            f"{p.unit}:{_number(p.grams)}{'*' if p.is_default else ''}" for p in food.portions
+        ),
+        "aliases_en": extra("en"),
+        "aliases_roman": extra("ur_roman"),
+        "aliases_ur": extra("ur"),
+        "data_source": food.data_source,
+        "notes": food.notes or "",
+    }
+
+
 def import_foods(
-    session: Session, foods: list[FoodSpec], units: dict[str, UnitLabels] | None = None
+    session: Session,
+    foods: list[FoodSpec],
+    units: dict[str, UnitLabels] | None = None,
+    *,
+    overwrite_admin_edits: bool = False,
 ) -> ImportReport:
     """Create or update foods by code. Foods missing from the CSV become inactive.
 
+    Foods changed in the admin page are left alone unless `overwrite_admin_edits` (D7.13).
     Does not commit: the caller commits, so a failure leaves the database unchanged.
     """
     units = units if units is not None else load_units()
@@ -316,43 +405,20 @@ def import_foods(
             food = Food(code=spec.code)
             session.add(food)
             report.created += 1
+        elif food.edited_in_admin and not overwrite_admin_edits:
+            report.kept_admin_edits += 1
+            continue
         else:
             report.updated += 1
-        food.name_en = spec.name_en
-        food.name_ur = spec.name_ur
-        food.name_roman = spec.name_roman
-        food.category = spec.category
-        for column, value in spec.nutrients.items():
-            setattr(food, column, value)
-        food.gi = spec.gi
-        food.fat_adjustable = spec.fat_adjustable
-        food.is_fallback = spec.is_fallback
-        food.verified = spec.verified
-        food.data_source = spec.data_source
-        food.notes = spec.notes
+            food.edited_in_admin = False
+            food.verified_by = food.verified_at = None
+        apply_spec(session, food, spec, units)
         food.active = True
-
-        food.aliases.clear()
-        food.portions.clear()
-        session.flush()  # remove old rows before re-adding (unique constraints)
-        food.aliases.extend(
-            FoodAlias(alias=text, alias_norm=normalize(text), language=language)
-            for text, language in spec.aliases
-        )
-        food.portions.extend(
-            FoodPortion(
-                unit=p.unit,
-                label_en=units[p.unit].en,
-                label_ur=units[p.unit].ur,
-                label_roman=units[p.unit].roman,
-                grams=p.grams,
-                is_default=p.is_default,
-            )
-            for p in spec.portions
-        )
 
     in_csv = {spec.code for spec in foods}
     for code, food in existing.items():
+        if food.edited_in_admin and not overwrite_admin_edits:
+            continue  # added or changed in the admin page: not the CSV's to switch off
         if code not in in_csv and food.active:
             food.active = False
             report.deactivated += 1
@@ -367,6 +433,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--units", type=Path, default=DEFAULT_UNITS_CSV)
     parser.add_argument("--dry-run", action="store_true", help="check the CSV only")
     parser.add_argument("--if-empty", action="store_true", help="skip if foods already exist")
+    parser.add_argument(
+        "--overwrite-admin-edits",
+        action="store_true",
+        help="also replace foods changed in the admin page (D7.13)",
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -387,12 +458,19 @@ def main(argv: list[str] | None = None) -> int:
         if args.if_empty and session.scalar(select(func.count()).select_from(Food)):
             print("Foods already exist; skipping import (--if-empty).")
             return 0
-        report = import_foods(session, foods, units)
+        report = import_foods(
+            session, foods, units, overwrite_admin_edits=args.overwrite_admin_edits
+        )
         session.commit()
     print(
         f"Imported {report.total} foods: {report.created} created, {report.updated} updated, "
         f"{report.deactivated} marked inactive."
     )
+    if report.kept_admin_edits:
+        print(
+            f"{report.kept_admin_edits} foods changed in the admin page were kept "
+            "(use --overwrite-admin-edits to replace them)."
+        )
     return 0
 
 

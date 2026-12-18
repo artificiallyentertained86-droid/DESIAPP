@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.auth.codes import CodeSender, get_code_sender
 from app.auth.otp import contact_from, request_code, verify_code
 from app.auth.tokens import issue_tokens, revoke_refresh_token, rotate_refresh_token
+from app.core.security import ip_limit
 from app.db.session import get_db
 from app.schemas.food import Language
 from app.schemas.me import UserOut, user_out
@@ -36,7 +37,12 @@ class TokensOut(BaseModel):
     user: UserOut
 
 
-@router.post("/otp/request", status_code=204, response_class=Response)
+@router.post(
+    "/otp/request",
+    status_code=204,
+    response_class=Response,
+    dependencies=[Depends(ip_limit("code_request"))],
+)
 def otp_request(
     body: OtpRequestIn,
     db: Session = Depends(get_db),
@@ -48,7 +54,9 @@ def otp_request(
     return Response(status_code=204)
 
 
-@router.post("/otp/verify", response_model=TokensOut)
+@router.post(
+    "/otp/verify", response_model=TokensOut, dependencies=[Depends(ip_limit("code_check"))]
+)
 def otp_verify(body: OtpVerifyIn, db: Session = Depends(get_db)) -> TokensOut:
     """Exchange the code for tokens. A new user must send `consent: true`."""
     contact = contact_from(body.email, body.phone)
@@ -64,7 +72,7 @@ def otp_verify(body: OtpVerifyIn, db: Session = Depends(get_db)) -> TokensOut:
     )
 
 
-@router.post("/refresh", response_model=TokensOut)
+@router.post("/refresh", response_model=TokensOut, dependencies=[Depends(ip_limit("refresh"))])
 def refresh(body: RefreshIn, db: Session = Depends(get_db)) -> TokensOut:
     """Swap a refresh token for a new pair. The old refresh token stops working."""
     user, pair = rotate_refresh_token(db, body.refresh_token)

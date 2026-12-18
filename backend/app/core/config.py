@@ -1,5 +1,6 @@
 """Application settings, read only from environment variables (spec section 11, item 3)."""
 
+import base64
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -8,6 +9,8 @@ from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEV_JWT_SECRET = "dev-only-insecure-secret-change-before-deploying"
+# 32 bytes, base64. Development only: production refuses it (D7.15).
+DEV_IMAGE_KEY = "ZGV2LW9ubHktaW1hZ2Uta2V5LW5vdC1mb3ItdXNlISE="
 
 # Repository root: backend/app/core/config.py -> parents[3]
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -51,9 +54,29 @@ class Settings(BaseSettings):
     scan_sync_wait_seconds: float = 12  # answer 202 after this (section 8: within 15 s)
     scans_per_day: int = 30
 
-    # Meal photos (D4.6, D4.7)
+    # Meal photos (D4.6, D7.4 to D7.6): encrypted, local disk or a private S3 bucket
     image_dir: Path = REPO_ROOT / "var" / "images"
     max_upload_mb: int = 10
+    image_encryption_key: str = DEV_IMAGE_KEY
+    image_store: Literal["local", "s3"] = "local"
+    s3_endpoint_url: str = ""
+    s3_bucket: str = ""
+    s3_access_key_id: str = ""
+    s3_secret_access_key: str = ""
+    s3_region: str = "auto"
+    image_retention_days: int = 30
+    purge_interval_hours: float = 6  # 0: only `python -m app.jobs.purge`
+
+    # Abuse limits per client IP address, per server process (D7.9)
+    ip_code_requests_per_hour: int = 20
+    ip_code_checks_per_10_min: int = 30
+    ip_refreshes_per_10_min: int = 60
+    admin_sign_ins_per_15_min: int = 10
+    admin_lock_after_failures: int = 5
+
+    # Dietitian admin page (D7.11): "name:hash" entries separated by commas
+    admin_users: str = ""
+    admin_session_hours: int = 8
 
     # Folders holding clinical config, prompts and schemas (spec section 1, rule 3)
     config_dir: Path = REPO_ROOT / "config"
@@ -71,6 +94,24 @@ class Settings(BaseSettings):
                 raise ValueError("OTP_DELIVERY=console would print sign-in codes to the log")
             if self.vision_provider == "fake":
                 raise ValueError("VISION_PROVIDER=fake gives the same answer for every photo")
+            if self.image_encryption_key == DEV_IMAGE_KEY:
+                raise ValueError(
+                    "IMAGE_ENCRYPTION_KEY must be set in production; make one with "
+                    "python -m scripts.new_secrets"
+                )
+        _check_image_key(self.image_encryption_key)
+        if self.image_store == "s3" and not (
+            self.s3_bucket and self.s3_access_key_id and self.s3_secret_access_key
+        ):
+            raise ValueError(
+                "IMAGE_STORE=s3 needs S3_BUCKET, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY"
+            )
+        for entry in self.admin_entries():
+            name, _, hashed = entry.partition(":")
+            if not name or not hashed.startswith("scrypt."):
+                raise ValueError(
+                    "ADMIN_USERS entries must be name:hash from python -m scripts.admin_password"
+                )
         if self.vision_provider == "anthropic" and not (
             self.vision_model and self.anthropic_api_key
         ):
@@ -78,6 +119,18 @@ class Settings(BaseSettings):
         if self.otp_delivery == "smtp" and not (self.smtp_host and self.smtp_from):
             raise ValueError("OTP_DELIVERY=smtp needs SMTP_HOST and SMTP_FROM")
         return self
+
+    def admin_entries(self) -> list[str]:
+        return [e.strip() for e in self.admin_users.split(",") if e.strip()]
+
+
+def _check_image_key(value: str) -> None:
+    try:
+        key = base64.b64decode(value, validate=True)
+    except ValueError as exc:
+        raise ValueError("IMAGE_ENCRYPTION_KEY must be base64") from exc
+    if len(key) != 32:
+        raise ValueError("IMAGE_ENCRYPTION_KEY must be 32 bytes (44 base64 characters)")
 
 
 @lru_cache

@@ -4,11 +4,13 @@ Spec sections 4 and 5.
 """
 
 import uuid
+from datetime import datetime
 from decimal import Decimal
 
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
+    DateTime,
     ForeignKey,
     Index,
     Integer,
@@ -57,6 +59,12 @@ class Food(IdTimestampMixin, Base):
     verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     notes: Mapped[str | None] = mapped_column(Text)
+    # Set by the admin page (D7.12, D7.13): who verified it, and protection from re-seeding.
+    verified_by: Mapped[str | None] = mapped_column(String(80))
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    edited_in_admin: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
 
     aliases: Mapped[list["FoodAlias"]] = relationship(
         back_populates="food", cascade="all, delete-orphan"

@@ -37,6 +37,13 @@ class ManualMealIn(BaseModel):
     items: list[MealItemIn] = Field(..., min_length=1, max_length=20)
     logged_on: date | None = Field(None, description="Day the meal counts for; default today")
     save: bool = Field(True, description="False: get the verdict without logging (D3.11)")
+    client_ref: str | None = Field(
+        None,
+        max_length=64,
+        pattern=r"^[A-Za-z0-9._-]+$",
+        description="The app's own id for this meal: sending it again returns the meal already "
+        "saved instead of a copy (D7.10)",
+    )
 
 
 class MealItemOut(BaseModel):

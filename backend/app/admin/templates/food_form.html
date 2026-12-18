@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ row.name_en or 'New food' }} · DesiPlate admin{% endblock %}
+{% block content %}
+<p><a href="/admin/foods">← All foods</a></p>
+<h1>{% if is_new %}Add a food{% else %}{{ row.name_en }} <span class="muted">{{ row.code }}</span>{% endif %}</h1>
+{% if problems %}
+<div class="error" role="alert"><p>Nothing was saved. Please fix:</p><ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></div>
+{% endif %}
+<form method="post" class="food">
+  <input type="hidden" name="csrf" value="{{ admin.csrf }}">
+  <fieldset>
+    <legend>Names</legend>
+    <label>Code <input name="code" value="{{ row.code }}" {% if not is_new %}readonly{% endif %} required pattern="[a-z][a-z0-9_]{1,63}"><small>Lower case letters, digits and _. Cannot change later.</small></label>
+    <label>English <input name="name_en" value="{{ row.name_en }}" required></label>
+    <label>Roman Urdu <input name="name_roman" value="{{ row.name_roman }}" required></label>
+    <label>Urdu <input name="name_ur" value="{{ row.name_ur }}" required lang="ur" dir="rtl"></label>
+    <label>Other English names <textarea name="aliases_en" rows="3">{{ row.aliases_en.replace('|', '\n') }}</textarea><small>One per line.</small></label>
+    <label>Other Roman Urdu names <textarea name="aliases_roman" rows="3">{{ row.aliases_roman.replace('|', '\n') }}</textarea></label>
+    <label>Other Urdu names <textarea name="aliases_ur" rows="3" lang="ur" dir="rtl">{{ row.aliases_ur.replace('|', '\n') }}</textarea></label>
+    <label>Category <select name="category">{% for c in categories %}<option value="{{ c }}" {% if c == row.category %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+  </fieldset>
+  <fieldset>
+    <legend>Nutrition per 100 g as eaten</legend>
+    <div class="grid">
+      <label>Calories (kcal) <input name="kcal_100g" value="{{ row.kcal_100g }}" inputmode="decimal" required></label>
+      <label>Carbs, without fibre (g) <input name="carbs_100g" value="{{ row.carbs_100g }}" inputmode="decimal" required></label>
+      <label>Sugar (g) <input name="sugar_100g" value="{{ row.sugar_100g }}" inputmode="decimal" required></label>
+      <label>Fibre (g) <input name="fiber_100g" value="{{ row.fiber_100g }}" inputmode="decimal" required></label>
+      <label>Protein (g) <input name="protein_100g" value="{{ row.protein_100g }}" inputmode="decimal" required></label>
+      <label>Fat (g) <input name="fat_100g" value="{{ row.fat_100g }}" inputmode="decimal" required></label>
+      <label>Sodium (mg) <input name="sodium_mg_100g" value="{{ row.sodium_mg_100g }}" inputmode="decimal" required></label>
+      <label>Glycaemic index <input name="gi" value="{{ row.gi }}" inputmode="numeric"><small>1 to 110, or empty.</small></label>
+    </div>
+    <p class="muted">Calories must be within 15% (or 25 kcal) of 4 × carbs + 4 × protein + 9 × fat + 2 × fibre.</p>
+  </fieldset>
+  <fieldset>
+    <legend>Portions</legend>
+    <label>Portions <input name="portions" value="{{ row.portions }}" required><small>unit:grams separated by |, default marked with *, for example <code>katori:150*|plate:300</code>. Units: {{ units|join(', ') }}.</small></label>
+  </fieldset>
+  <fieldset>
+    <legend>Status</legend>
+    <label class="check"><input type="checkbox" name="verified" value="yes" {% if row.verified == 'yes' %}checked{% endif %}> Verified by a dietitian</label>
+    <label class="check"><input type="checkbox" name="active" value="yes" {% if active %}checked{% endif %}> Active (shown in the app)</label>
+    <label class="check"><input type="checkbox" name="fat_adjustable" value="yes" {% if row.fat_adjustable == 'yes' %}checked{% endif %}> Oil level can be adjusted</label>
+    <label class="check"><input type="checkbox" name="is_fallback" value="yes" {% if row.is_fallback == 'yes' %}checked{% endif %}> Fallback for its category (one per category)</label>
+    <label>Data source <input name="data_source" value="{{ row.data_source }}" required></label>
+    <label>Notes <textarea name="notes" rows="3">{{ row.notes }}</textarea></label>
+  </fieldset>
+  {% if verified_by %}<p class="muted">Verified by {{ verified_by }} on {{ verified_at.strftime('%d %b %Y %H:%M') }}.</p>{% endif %}
+  <button type="submit">{% if is_new %}Add food{% else %}Save changes{% endif %}</button>
+</form>
+{% if history %}
+<section class="history">
+  <h2>Changes</h2>
+  <ul>{% for h in history %}<li><span class="muted">{{ h.when.strftime('%d %b %Y %H:%M') }} · {{ h.who }}</span> — {{ h.what }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

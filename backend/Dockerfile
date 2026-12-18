@@ -26,6 +26,7 @@ FROM base AS runtime
 COPY backend/app /srv/backend/app
 COPY backend/alembic /srv/backend/alembic
 COPY backend/alembic.ini /srv/backend/alembic.ini
+COPY backend/scripts /srv/backend/scripts
 RUN useradd --create-home --uid 10001 app && mkdir -p /srv/var/images && chown -R app /srv
 ENV IMAGE_DIR=/srv/var/images
 USER app
@@ -33,4 +34,5 @@ EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=15s --retries=5 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/v1/health')"
 # Migrate, import the food table if it is empty (DECISIONS D1.15), then serve.
-CMD ["sh", "-c", "alembic upgrade head && python -m app.foods.seed --if-empty && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+# Behind a proxy, set FORWARDED_ALLOW_IPS so uvicorn trusts its X-Forwarded-Proto (D7.7).
+CMD ["sh", "-c", "alembic upgrade head && python -m app.foods.seed --if-empty && uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers"]

@@ -1,11 +1,15 @@
-from fastapi import APIRouter, Depends
+import json
+
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy.orm import Session
 
+from app.account.service import delete_account, export_data
 from app.auth.deps import current_user
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.me import ClinicianTargetsIn, MeOut, ProfileIn, SettingsIn
 from app.targets import service
+from app.vision.store import ImageStore, get_image_store
 
 router = APIRouter(prefix="/me", tags=["me"])
 
@@ -44,3 +48,25 @@ def put_settings(
     """Language and Ramadan mode. Answering the Ramadan offer (yes or no) stops it for the year."""
     service.save_settings(db, user, body)
     return service.me(db, user)
+
+
+@router.get("/export")
+def export_me(user: User = Depends(current_user), db: Session = Depends(get_db)) -> Response:
+    """Download everything stored about you as one JSON file (no photos, codes or tokens)."""
+    body = json.dumps(export_data(db, user), ensure_ascii=False, indent=2)
+    return Response(
+        body,
+        media_type="application/json",
+        headers={"Content-Disposition": 'attachment; filename="desiplate-my-data.json"'},
+    )
+
+
+@router.delete("", status_code=204, response_class=Response)
+def delete_me(
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+    store: ImageStore = Depends(get_image_store),
+) -> Response:
+    """Delete the account: profile, targets, meals, scans, photos and sessions. Cannot be undone."""
+    delete_account(db, user, store)
+    return Response(status_code=204)

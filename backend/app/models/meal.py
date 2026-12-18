@@ -13,11 +13,13 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     Numeric,
     String,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -93,6 +95,13 @@ class MealLog(IdTimestampMixin, Base):
     __table_args__ = (
         CheckConstraint(sql_in("meal_type", MEAL_TYPES), name="ck_meal_logs_meal_type"),
         CheckConstraint(sql_in("verdict", VERDICTS), name="ck_meal_logs_verdict"),
+        Index(
+            "uq_meal_logs_user_client_ref",
+            "user_id",
+            "client_ref",
+            unique=True,
+            postgresql_where=text("client_ref IS NOT NULL"),
+        ),
     )
 
     user_id: Mapped[uuid.UUID] = mapped_column(
@@ -119,6 +128,8 @@ class MealLog(IdTimestampMixin, Base):
     judged_carbs_g: Mapped[Decimal | None] = mapped_column(Numeric(6, 1))
     rules_version: Mapped[str] = mapped_column(String(32), nullable=False)
     logged_on: Mapped[date] = mapped_column(Date, nullable=False, index=True)
+    # The app's own id for a meal sent from its offline queue: a repeat is not saved twice (D7.10).
+    client_ref: Mapped[str | None] = mapped_column(String(64))
 
     items: Mapped[list["MealLogItem"]] = relationship(
         back_populates="meal_log", cascade="all, delete-orphan", order_by="MealLogItem.position"
