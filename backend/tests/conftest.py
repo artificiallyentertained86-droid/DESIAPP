@@ -183,9 +183,14 @@ def runner(db_session: Session) -> InlineRunner:
 
 @pytest.fixture
 def image_store(tmp_path):
-    from app.vision.store import LocalImageStore
+    # The real stack: encrypted photos (D7.4) on local disk.
+    import base64
 
-    return LocalImageStore(tmp_path / "images")
+    from app.core.config import get_settings
+    from app.vision.store import EncryptedImageStore, LocalImageStore
+
+    key = base64.b64decode(get_settings().image_encryption_key)
+    return EncryptedImageStore(LocalImageStore(tmp_path / "images"), key)
 
 
 @pytest.fixture
@@ -236,3 +241,13 @@ def api(test_app, user) -> TestClient:
     client = TestClient(test_app, raise_server_exceptions=False)
     client.headers.update(bearer(user.id))
     return client
+
+
+@pytest.fixture(autouse=True)
+def _fresh_rate_limits():
+    """Per-IP limits (D7.9) count across requests; every test starts with none."""
+    from app.core.security import limiter
+
+    limiter.reset()
+    yield
+    limiter.reset()
