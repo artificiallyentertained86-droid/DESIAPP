@@ -225,9 +225,24 @@ class ApiClient {
         // Signing out locally still works offline.
       }
     }
+    await forgetTokens();
+  }
+
+  /// Drop the tokens on this phone without asking the server (after the account is deleted).
+  Future<void> forgetTokens() async {
     _tokens = null;
     await _store.clear();
   }
+
+  /// Everything the server keeps about the user, as JSON text (`GET /me/export`, D7.2).
+  Future<String> exportData() async {
+    final response = await _send('GET', '/me/export');
+    _json(response); // throws ApiException on errors
+    return utf8.decode(response.bodyBytes);
+  }
+
+  /// Delete the account and all its data on the server (`DELETE /me`). Cannot be undone.
+  Future<void> deleteAccount() async => _json(await _send('DELETE', '/me'), ok: {204});
 
   // ------------------------------------------------------------------ profile
 
@@ -330,13 +345,15 @@ class ApiClient {
   // ------------------------------------------------------------------ meals and diary
 
   /// [loggedOn]: YYYY-MM-DD, for a meal sent later from the offline queue.
+  /// [clientRef]: the queue's own id; sending the same meal twice saves it once (D7.10).
   Future<Meal> logManual(String mealType, List<ItemInput> items,
-          {required bool save, String? loggedOn}) async =>
+          {required bool save, String? loggedOn, String? clientRef}) async =>
       Meal.fromJson(_json(await _send('POST', '/meals/manual', body: {
         'meal_type': mealType,
         'items': items.map((i) => i.toJson()).toList(),
         'save': save,
         if (loggedOn != null) 'logged_on': loggedOn,
+        if (clientRef != null) 'client_ref': clientRef,
       })) as Map<String, dynamic>);
 
   Future<List<Meal>> meals() async {

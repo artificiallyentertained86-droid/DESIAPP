@@ -37,6 +37,18 @@ services:
       VISION_PROVIDER: ${VISION_PROVIDER:-fake}
       VISION_MODEL: ${VISION_MODEL:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # M7: encrypted photos, retention, admin page, proxy (see README, Security and deployment)
+      IMAGE_ENCRYPTION_KEY: ${IMAGE_ENCRYPTION_KEY:-ZGV2LW9ubHktaW1hZ2Uta2V5LW5vdC1mb3ItdXNlISE=}
+      IMAGE_STORE: ${IMAGE_STORE:-local}
+      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      S3_REGION: ${S3_REGION:-auto}
+      IMAGE_RETENTION_DAYS: ${IMAGE_RETENTION_DAYS:-30}
+      PURGE_INTERVAL_HOURS: ${PURGE_INTERVAL_HOURS:-6}
+      ADMIN_USERS: ${ADMIN_USERS:-}
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
     volumes:
       - images:/srv/var/images
     ports:

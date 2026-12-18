@@ -2,6 +2,38 @@
 
 This file records choices made where the build spec is silent, plus open questions for the product owner. Newest milestone at the top.
 
+## M7: Hardening and admin
+
+### Assumptions
+
+| # | Decision | Why |
+| --- | --- | --- |
+| D7.1 | `DELETE /v1/me` deletes the user row (profile, targets, meals, scans, tokens and summaries go with it through the database's cascade rules), that email's sign-in codes, and every stored photo. Older audit events stay with the user link removed. It needs no extra confirmation from the API; the app asks first | Section 11, item 6. The access token lives only 15 minutes |
+| D7.2 | `GET /v1/me/export` returns one JSON file: account, profile, targets, settings, every meal with items and verdicts, and scans with their food lists. It holds no photos (they are deleted after 30 days anyway) and no sign-in codes or tokens | Section 11, item 6; a readable file is enough for a user to keep or move their data |
+| D7.3 | Audit events now: `sign_in`, `refresh_token_reuse`, `clinician_targets_changed` (which targets, never the values), and new in M7 `data_exported`, `account_deleted` (counts only), `admin_sign_in`, `admin_sign_in_failed`, `food_created`, `food_edited` (field, old and new value; foods are not personal data) | Section 11, item 7; the audit log must not become a second copy of health data |
+| D7.4 | Photos are encrypted before they are stored (AES-256-GCM, key in `IMAGE_ENCRYPTION_KEY`). Production refuses to start with the development key. Photos saved before M7 (unencrypted) can still be read | Section 11, item 1: storage encrypted at rest whatever the host offers |
+| D7.5 | `IMAGE_STORE=s3` keeps photos in a private S3-compatible bucket (AWS, Cloudflare R2, MinIO, DigitalOcean Spaces), still encrypted by the app first; `local` (the default) keeps the Docker volume | Closes D4.7; any provider works |
+| D7.6 | Photos are deleted 30 days after the scan (`IMAGE_RETENTION_DAYS`). The scan row and the model's food list stay for audits; they hold no photo and no personal details. Used sign-in codes older than a day and refresh tokens expired more than 30 days ago are deleted too. The API runs this every 6 hours (`PURGE_INTERVAL_HOURS`, 0 = off) and `python -m app.jobs.purge` runs it once | Section 4 retention; data kept only as long as needed |
+| D7.7 | In production, a request that did not arrive over HTTPS gets `400 https_required` (except `/v1/health`), and every answer carries HSTS. TLS ends at a reverse proxy (Caddy or nginx); uvicorn trusts its `X-Forwarded-Proto` only from `FORWARDED_ALLOW_IPS` | Section 11, item 1; the API never sends health data in clear text |
+| D7.8 | Every answer carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` and `Cache-Control: no-store` (personal data must not sit in shared caches). Admin pages add a strict Content-Security-Policy (no inline scripts, no outside sources). No CORS headers are sent: only the phone app and the admin page (same site) call the API | Standard web hardening |
+| D7.9 | Per-IP limits, kept in memory per server process: code requests 20 per hour, code checks 30 per 10 minutes, token refresh 60 per 10 minutes, admin sign-in 10 per 15 minutes; an admin name is locked for 15 minutes after 5 wrong passwords. Answers `429 rate_limited` | Section 11, item 2. Per-email limits (D2.x) stop one inbox being flooded; per-IP limits stop one machine trying many inboxes. With several servers, a shared store is needed (Q17) |
+| D7.10 | `POST /v1/meals/manual` accepts an optional `client_ref`. The same `client_ref` from the same user returns the meal already saved instead of saving it twice. The app's offline queue sends its own entry id | Closes Q12 |
+| D7.11 | The dietitian's admin page is at `/admin`. Accounts come from `ADMIN_USERS` (`name:hash`, made by `python -m scripts.admin_password`; passwords of 12+ characters); without any, `/admin` answers 404. Sign-in sets an 8-hour session cookie (HttpOnly, SameSite=Strict, Secure in production, path `/admin`); every form carries a CSRF token | Section 13, M7: a simple password-protected page; no separate admin system to run |
+| D7.12 | The page lists foods (search, filter by verified, category), edits and adds foods: names in three languages, aliases, category, nutrition per 100 g, GI, flags, portions, active, verified, notes. It runs the CSV import's own checks, so a saved food can always be exported and re-imported: calories must match the macros within 15% (or 25 kcal), sugar at most carbs, names unique across foods, one fallback per category. Marking a food verified records who and when. Saving updates the food's timestamp, so the app's food table, search and the vision model's food list all see the change at once | Section 13, M7: "a food edited in the admin page appears in the app" |
+| D7.13 | The CSV import no longer overwrites a food edited in the admin page (unless `--overwrite-admin-edits`). The page offers the whole table as a CSV in the seed format, so reviewed values can be saved back to `data/foods_seed.csv` | Re-seeding must not undo the dietitian's work |
+| D7.14 | `SECURITY.md` holds the penetration checklist (OWASP API Security Top 10 and the spec's section 11). Each line names the automated test that checks it, or the manual step before launch | Section 13, M7: "penetration checklist passes" |
+| D7.15 | Production also refuses to start without `IMAGE_ENCRYPTION_KEY` and with an `ADMIN_USERS` entry that is not a proper hash | Unsafe settings fail loudly, as in M2 |
+| D7.16 | The app's settings get **Download my data** (the export as a file through the phone's share sheet) and **Delete my account** (asks first, then clears the phone too) | Section 11, item 6: "from settings" |
+
+### Open questions
+
+| # | Question | Needed by |
+| --- | --- | --- |
+| Q15 | Section 4 says photos are deleted after 30 days "unless the user chooses to keep it". Is a "keep this photo" option wanted, or is automatic deletion enough for the pilot? | Pilot |
+| Q16 | Who gets admin accounts (the dietitian, a clinician, you), and should edits need a second person's approval? | M8 |
+| Q17 | With more than one API server, rate limits need a shared store (Redis). Is one server enough for the pilot? | Launch |
+| Q18 | Pakistan's data-protection rules and DRAP guidance on health software must be checked by someone qualified before launch (section 11, item 8). Who will do it? | Launch |
+
 ## M6: Local fit
 
 ### Assumptions
@@ -33,7 +65,7 @@ This file records choices made where the build spec is silent, plus open questio
 
 | # | Question | Needed by |
 | --- | --- | --- |
-| Q12 | A queued manual meal whose request reached the server but whose answer was lost (connection dropped) is sent again and appears twice; the user can delete the copy. Should the API accept a client-made meal ID so repeats are ignored? | M7 |
+| Q12 | A queued manual meal whose request reached the server but whose answer was lost (connection dropped) is sent again and appears twice; the user can delete the copy. Should the API accept a client-made meal ID so repeats are ignored? **Answered in M7 (D7.10): yes.** | M7 |
 | Q13 | Who reviews the Urdu and Roman Urdu wording (`mobile/assets/i18n/ur.json`, `ur_roman.json`, and `config/messages.yaml`)? | Before the pilot (M8) |
 | Q14 | Should a queued photo upload while the app is closed, with a phone notification when it is ready? It needs background-work and notification packages and extra Android permissions | After the pilot |
 

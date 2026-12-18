@@ -210,6 +210,7 @@ class OfflineQueue {
         [for (final j in meal.items) ItemInput.fromJson(j)],
         save: true,
         loggedOn: meal.loggedOn,
+        clientRef: meal.id, // a repeat after a lost answer is not saved twice
       );
       await remove(meal);
       run.mealsSaved++;

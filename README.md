@@ -4,7 +4,7 @@ A meal-photo nutrition guide for people with diabetes in Pakistan. A person phot
 
 The vision model only names foods and estimates portions. Nutrition numbers come from the food table, and the verdict comes from plain rules code that a clinician can review. The app gives no insulin doses, medication advice or diagnosis.
 
-**Status: milestones M0 to M6 are complete: setup, food data, accounts and targets, rules engine, photo scanning, the phone app's seven screens, and local fit (Urdu, Ramadan, offline).**
+**Status: milestones M0 to M7 are complete: setup, food data, accounts and targets, rules engine, photo scanning, the phone app's seven screens, local fit (Urdu, Ramadan, offline), and hardening with the dietitian's admin page.**
 
 - The database has every table from section 4 of the spec.
 - The food table holds 202 Pakistani foods with Urdu and Roman Urdu names and local portions. **All values are draft estimates, marked unverified, waiting for dietitian review** (see `data/README.md`).
@@ -18,6 +18,7 @@ The vision model only names foods and estimates portions. Nutrition numbers come
 - The Android app (Flutter) has the seven screens from section 9: welcome and email sign-in, profile setup, home, camera, confirm with portion steppers, result, and diary. **It was written without running Flutter** (the build workspace could not reach the Flutter SDK); its first real run is GitHub CI and your phone. Report any error and it will be fixed.
 
 - **Local fit (M6):** every screen in English, Urdu (right to left) and Roman Urdu, switchable in settings. Ramadan mode (offered once when Ramadan starts, by the Umm al-Qura calendar) turns meals into suhoor, iftar and night snack, with iftar swaps and a fixed note to talk to a doctor before fasting on insulin or tablets. Without internet the app still opens, searches its saved copy of the food table, and keeps photos and meals on the phone until it can send them. **The Urdu and Roman Urdu wording is a draft for a native speaker to review.**
+- **Hardening and admin (M7):** users can download all their data and delete their account from the app's settings. Photos are encrypted before they are stored (on disk or in a private S3 bucket) and deleted after 30 days. Production answers only over HTTPS, with security headers and per-IP limits on sign-in. A password-protected page at `/admin` lets the dietitian edit, add and verify foods; changes reach the app at once. `SECURITY.md` is the penetration checklist: most of it is checked by tests on every push, the rest are steps for the launch server.
 
 See `DECISIONS.md` for assumptions and open questions.
 
@@ -96,6 +97,7 @@ With `OTP_DELIVERY=console` the sign-in code appears in the API log: `docker com
 - `test/normalize_test.dart`: the phone's search normalisation gives the server's answers (`test/fixtures/normalize_cases.json`).
 - `test/offline_test.dart`: the offline queue (send later with the right day, waiting longer after each failure, refused meals, photos still analysing, surviving a restart) and the food cache (ETag, offline search in three scripts).
 - `test/m6_screens_test.dart`: Ramadan mode and its once-a-year offer, changing language, queuing a photo and a manual meal without internet, the "ready to check" notice, opening offline, and signing out with meals not sent.
+- `test/m7_screens_test.dart`: downloading your data through the share sheet, deleting the account (asks first, clears the server and the phone), and both buttons off without internet.
 
 UI text lives in `mobile/assets/i18n/{en,ur,ur_roman}.json`. To add a text: add the key to all three files, then run `python3 tool/gen_strings.py` in `mobile/` to regenerate the getters in `lib/strings.dart`. The backend suite checks the files match.
 
@@ -130,11 +132,14 @@ backend/            FastAPI app, Alembic migrations, tests, Dockerfile
   app/vision/       photo checks, the vision model clients, turning answers into drafts
   app/scans/        scan upload, polling and confirm
   app/foods/        food importer, text normalisation and search
+  app/admin/        the dietitian's food-table page at /admin (templates, sign-in)
+  app/account/      data export and account deletion
+  app/jobs/         purge.py: deletes old photos, codes and tokens
   app/schemas/      API response shapes
   app/api/v1/       routes under /v1
   alembic/          database migrations
   db-init/          creates the test database inside Docker
-  scripts/          export_openapi.py, scan_folder.py (run a folder of photos)
+  scripts/          export_openapi.py, scan_folder.py (run a folder of photos), admin_password.py, new_secrets.py
   tests/            pytest suite
 mobile/             Flutter app (Android first)
   lib/api/          API client, data models, secure token storage
@@ -152,6 +157,7 @@ schemas/            vision_response.json: the shape the model's answer must have
 data/               food table CSV and portion unit labels (see data/README.md)
 openapi.yaml        generated API description; regenerate with `make openapi`
 DECISIONS.md        assumptions and open questions, per milestone
+SECURITY.md         penetration checklist: automated tests and launch steps
 ```
 
 ## Environment variables
@@ -172,7 +178,40 @@ All settings come from environment variables or a `.env` file at the repository 
 | `SCAN_SYNC_WAIT_SECONDS` | M4 | How long an upload waits for the model before answering `202` (default 12) |
 | `SCANS_PER_DAY` | M4 | Scans allowed per user per day (default 30) |
 | `IMAGE_DIR` | M4 | Folder for meal photos (default `var/images`; `/srv/var/images` in Docker) |
-| `S3_*` | M4 | Private image storage |
+| `IMAGE_ENCRYPTION_KEY` | M7 | 32-byte key (base64) that encrypts photos. Production refuses the development key. Make one with `python -m scripts.new_secrets`; losing it makes stored photos unreadable |
+| `IMAGE_STORE` | M7 | `local` (the folder above) or `s3` (a private bucket) |
+| `S3_ENDPOINT_URL`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION` | M7 | The bucket when `IMAGE_STORE=s3` (AWS, Cloudflare R2, DigitalOcean Spaces, MinIO) |
+| `IMAGE_RETENTION_DAYS` | M7 | Photos are deleted this many days after the scan (default 30) |
+| `PURGE_INTERVAL_HOURS` | M7 | How often the API deletes old photos, codes and tokens (default 6; 0 = only `python -m app.jobs.purge`) |
+| `ADMIN_USERS` | M7 | Accounts for `/admin`: `name:hash`, comma-separated, made with `python -m scripts.admin_password NAME`. Empty: the page is off |
+| `FORWARDED_ALLOW_IPS` | M7 | Address of the reverse proxy whose `X-Forwarded-Proto` the API trusts (default `127.0.0.1`) |
+| `IP_CODE_REQUESTS_PER_HOUR`, `IP_CODE_CHECKS_PER_10_MIN`, `IP_REFRESHES_PER_10_MIN`, `ADMIN_SIGN_INS_PER_15_MIN` | M7 | Per-IP limits (defaults 20, 30, 60, 10) |
+
+## Security and deployment (M7)
+
+Read `SECURITY.md` first: its manual list is what must be done on the real server. In short:
+
+1. **Secrets.** In `backend/`, run `python -m scripts.new_secrets` and put the two lines in the server's `.env` (never in git). Keep a safe offline copy of `IMAGE_ENCRYPTION_KEY`.
+2. **Admin accounts.** `docker compose run --rm api python -m scripts.admin_password dietitian` asks for a password (12+ characters) and prints `ADMIN_USERS=dietitian:…`. Add it to `.env` and restart: `docker compose up -d`.
+3. **HTTPS.** Put a reverse proxy in front of the API. With [Caddy](https://caddyserver.com), which gets certificates by itself, the whole `Caddyfile` is:
+
+   ```
+   api.example.pk {
+       reverse_proxy 127.0.0.1:8000
+   }
+   ```
+
+   Set `APP_ENV=production` and `FORWARDED_ALLOW_IPS` to the proxy's address, and keep port 8000 closed to the internet.
+4. **Database.** Use a managed PostgreSQL with encryption at rest and encrypted backups, or an encrypted disk.
+5. **Clean-up.** Old photos, codes and tokens are deleted every 6 hours by the API itself. `docker compose exec api python -m app.jobs.purge` runs it now.
+
+## M7 demo script (admin page and your data)
+
+1. **Admin account.** `docker compose run --rm api python -m scripts.admin_password dietitian`, put the printed line in `.env`, then `docker compose up -d`.
+2. **Edit a food.** Open http://localhost:8000/admin and sign in. Search **chawal**, open *Plain white rice*, change carbs from 28 to 26, tick **Verified by a dietitian**, add `bhaat` under other Roman Urdu names, and save. Try a wrong value too (sugar 40): nothing is saved and the problem is listed.
+3. **See it in the app.** In the app, add a meal without a photo and search **bhaat**: plain rice appears with 26 g carbs and no "estimate" tag. The food's admin page shows the change in its history.
+4. **Your data.** In the app, **Menu → Settings → Download my data** opens the share sheet with `desiplate-my-data.json`. **Delete my account** asks first, then signs out; signing in again with the same email starts a new, empty account.
+5. **Security checks.** `make test` runs the automated half of `SECURITY.md` (`tests/test_security.py`, `tests/test_admin.py`).
 
 ## M6 tester script (Urdu, Ramadan, offline)
 
@@ -266,7 +305,9 @@ Food search needs a signed-in user since M2: use the **Authorize** button at htt
 | `make seed` | Imports or updates the food table. Foods removed from the CSV become inactive |
 | `docker compose exec api python -m app.foods.seed` | The same, inside Docker |
 
-The API container imports the food table on start only when the table is empty, so a dietitian's later edits are never overwritten by a restart.
+| `python -m app.foods.seed --overwrite-admin-edits` | Also replaces foods changed in the admin page (normally they are kept) |
+
+The API container imports the food table on start only when the table is empty, so a dietitian's later edits are never overwritten by a restart. `make seed` also leaves foods changed in the admin page alone. To keep the reviewed values in the repository, use **Download CSV** on the admin page and save it as `data/foods_seed.csv`.
 
 ## Medical safety
 

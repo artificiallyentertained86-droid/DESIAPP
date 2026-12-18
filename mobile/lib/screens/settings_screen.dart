@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app.dart';
+import '../share_file.dart';
 import '../strings.dart';
 import 'messages.dart';
 
@@ -52,6 +53,46 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final navigator = Navigator.of(context);
     await state.signOut();
     navigator.popUntil((route) => route.isFirst);
+  }
+
+  Future<void> _download() => _run(() async {
+        final state = AppScope.read(context).notifier!;
+        final text = await state.exportData();
+        await shareText('desiplate-my-data.json', text);
+      });
+
+  Future<void> _deleteAccount() async {
+    final state = AppScope.read(context).notifier!;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(S.deleteAccountQuestion),
+        content: Text(S.deleteAccountBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(S.cancel)),
+          FilledButton(
+            key: const Key('confirm-delete-account'),
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(S.deleteAccount),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      await state.deleteAccount();
+      messenger.showSnackBar(SnackBar(content: Text(S.accountDeleted)));
+      navigator.popUntil((route) => route.isFirst);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _busy = false);
+        showError(context, e);
+      }
+    }
   }
 
   @override
@@ -124,12 +165,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: Text(S.lowSugarHelp),
             ),
           ),
-          const SizedBox(height: 24),
+          const Divider(height: 32),
+          ListTile(
+            key: const Key('download-data'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.download),
+            title: Text(S.downloadMyData),
+            subtitle: Text(S.downloadMyDataHelp),
+            enabled: !_busy && !state.offline,
+            onTap: _download,
+          ),
+          const SizedBox(height: 16),
           OutlinedButton.icon(
             key: const Key('sign-out'),
             icon: const Icon(Icons.logout),
             label: Text(S.signOut),
             onPressed: _busy ? null : _signOut,
+          ),
+          const SizedBox(height: 8),
+          TextButton.icon(
+            key: const Key('delete-account'),
+            style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
+            icon: const Icon(Icons.delete_forever),
+            label: Text(S.deleteAccount),
+            onPressed: _busy || state.offline ? null : _deleteAccount,
           ),
         ],
       ),

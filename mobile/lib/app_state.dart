@@ -198,6 +198,21 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ------------------------------------------------------------------ your data
+
+  /// Everything the server keeps about the user, as JSON text (D7.2).
+  Future<String> exportData() => api.exportData();
+
+  /// Delete the account on the server, then everything on this phone (D7.1).
+  Future<void> deleteAccount() async {
+    await api.deleteAccount();
+    await api.forgetTokens(); // the server has no session left to sign out of
+    await _clearLocal();
+    me = null;
+    offline = false;
+    _set(Stage.signedOut);
+  }
+
   // ------------------------------------------------------------------ sign out
 
   /// Ends the session and deletes everything kept on the phone, queued meals included.

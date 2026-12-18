@@ -179,5 +179,11 @@ class S {
   static String get offlineBanner => t('offlineBanner');
   static String get analysingQueued => t('analysingQueued');
   static String get deleteQueuedQuestion => t('deleteQueuedQuestion');
+  static String get downloadMyData => t('downloadMyData');
+  static String get downloadMyDataHelp => t('downloadMyDataHelp');
+  static String get deleteAccount => t('deleteAccount');
+  static String get deleteAccountQuestion => t('deleteAccountQuestion');
+  static String get deleteAccountBody => t('deleteAccountBody');
+  static String get accountDeleted => t('accountDeleted');
   // END GENERATED GETTERS
 }

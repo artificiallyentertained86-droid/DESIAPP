@@ -139,5 +139,11 @@
   "signOutQueued": "{n} meals saved on this phone have not been sent yet. Signing out deletes them.",
   "offlineBanner": "No internet. You can still add meals; they are sent when you are back online.",
   "analysingQueued": "Being analysed",
-  "deleteQueuedQuestion": "Delete this meal from the phone? It has not been sent."
+  "deleteQueuedQuestion": "Delete this meal from the phone? It has not been sent.",
+  "downloadMyData": "Download my data",
+  "downloadMyDataHelp": "Your profile, targets and every meal, as a file you can keep or share.",
+  "deleteAccount": "Delete my account",
+  "deleteAccountQuestion": "Delete your account?",
+  "deleteAccountBody": "This deletes your profile, targets, meals and photos from DesiPlate for good. It cannot be undone. You can download your data first.",
+  "accountDeleted": "Your account and data have been deleted."
 }

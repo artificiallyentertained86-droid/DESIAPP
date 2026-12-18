@@ -51,7 +51,8 @@ void main() {
 
     test('a manual meal is sent with its own day and then removed', () async {
       final backend = FakeBackend()..on('POST /meals/manual', fixture('meal_saved'));
-      await queue.addManual('lunch', const [ItemInput(foodCode: 'roti_wheat', grams: 80)], ['Roti']);
+      final queued = await queue.addManual(
+          'lunch', const [ItemInput(foodCode: 'roti_wheat', grams: 80)], ['Roti']);
       clock.now = clock.now.add(const Duration(days: 1)); // sent the next day
 
       final run = await queue.process(await signedInApi(backend));
@@ -63,6 +64,8 @@ void main() {
       expect(body['logged_on'], '2026-12-18');
       expect(body['save'], isTrue);
       expect(body['meal_type'], 'lunch');
+      expect(body['client_ref'], queued.id); // the server saves a repeat only once (D7.10)
+      expect(queued.id, matches(RegExp(r'^[A-Za-z0-9._-]{1,64}$')));
       expect((body['items'] as List).single, {'food_code': 'roti_wheat', 'grams': 80.0});
     });
 

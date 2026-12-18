@@ -139,5 +139,11 @@
   "signOutQueued": "{n} khane jo is phone par mehfooz hain abhi bheje nahin gaye. Sign out karne se yeh khatam ho jayenge.",
   "offlineBanner": "Internet nahin hai. Aap phir bhi khane shamil kar sakte hain; internet aane par yeh bhej diye jayenge.",
   "analysingQueued": "Dekha ja raha hai",
-  "deleteQueuedQuestion": "Yeh khana phone se hata dein? Yeh abhi bheja nahin gaya."
+  "deleteQueuedQuestion": "Yeh khana phone se hata dein? Yeh abhi bheja nahin gaya.",
+  "downloadMyData": "Mera data download karein",
+  "downloadMyDataHelp": "Aap ki profile, hadaf aur tamam khane, ek file mein jise aap rakh ya share kar sakte hain.",
+  "deleteAccount": "Mera account khatam karein",
+  "deleteAccountQuestion": "Apna account khatam karein?",
+  "deleteAccountBody": "Is se aap ki profile, hadaf, khane aur tasveerein DesiPlate se hamesha ke liye khatam ho jayengi. Yeh wapas nahin ho sakta. Aap pehle apna data download kar sakte hain.",
+  "accountDeleted": "Aap ka account aur data khatam kar diya gaya hai."
 }
