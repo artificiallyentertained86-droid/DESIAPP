@@ -111,11 +111,21 @@ class OfflineQueue {
         await _files.delete(name); // damaged entry: drop it rather than block the queue
       }
     }
-    _items.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    // Oldest first; meals saved in the same instant keep the order they were added (by id).
+    _items.sort((a, b) {
+      final byTime = a.createdAt.compareTo(b.createdAt);
+      return byTime != 0 ? byTime : a.id.compareTo(b.id);
+    });
   }
 
-  String _newId() =>
-      '${_now().microsecondsSinceEpoch}-${Random().nextInt(1 << 32).toRadixString(16)}';
+  int _sequence = 0;
+
+  /// Time, then a counter, then a random part: ids sort in the order meals were added.
+  String _newId() {
+    final micros = _now().microsecondsSinceEpoch.toString().padLeft(17, '0');
+    final sequence = (_sequence++).toString().padLeft(6, '0');
+    return '$micros-$sequence-${Random().nextInt(1 << 32).toRadixString(16)}';
+  }
 
   static String dayOf(DateTime t) => t.toIso8601String().substring(0, 10);
 
