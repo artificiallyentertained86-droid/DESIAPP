@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Reports · DesiPlate admin{% endblock %}
+{% block content %}
+<div class="bar">
+  <h1>"Wrong result" reports <span class="muted">({{ open_count }} open)</span></h1>
+</div>
+<p class="muted">Review them weekly with the dietitian: fix the food table, the portions or the rules, then mark each one reviewed. Users are shown by a short code, never by email.</p>
+<form method="get" action="/admin/reports" class="filters">
+  <select name="status">
+    <option value="open" {% if shown == 'open' %}selected{% endif %}>Open</option>
+    <option value="reviewed" {% if shown == 'reviewed' %}selected{% endif %}>Reviewed</option>
+    <option value="all" {% if shown == 'all' %}selected{% endif %}>All</option>
+  </select>
+  <button type="submit">Show</button>
+</form>
+<table class="list">
+  <thead><tr><th>Sent</th><th>User</th><th>Meal</th><th>What looks wrong</th><th>App said</th><th>Comment</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for r in reports %}
+  <tr>
+    <td><a href="/admin/reports/{{ r.id }}">{{ r.created_at.strftime('%d %b %Y %H:%M') }}</a></td>
+    <td><code>{{ user_code(r.user_id) }}</code></td>
+    <td>{{ r.snapshot.meal_type }}{% if r.snapshot.photo %} · photo{% endif %}</td>
+    <td>{{ reasons[r.reason] }}</td>
+    <td><span class="tag verdict-{{ r.snapshot.verdict.code }}">{{ r.snapshot.verdict.code }}</span></td>
+    <td>{{ (r.comment or '')[:80] }}</td>
+    <td>{% if r.status == 'open' %}<span class="tag warn">Open</span>{% else %}<span class="tag ok">Reviewed</span>{% endif %}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7" class="muted">No reports.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

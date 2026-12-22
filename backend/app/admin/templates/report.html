@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Report · DesiPlate admin{% endblock %}
+{% block content %}
+<p><a href="/admin/reports">← All reports</a></p>
+<h1>{{ reasons[report.reason] }} <span class="muted">· {{ snap.meal_type }} · user <code>{{ user_code }}</code> · {{ report.created_at.strftime('%d %b %Y %H:%M') }}</span></h1>
+<div class="two">
+  <section class="card">
+    {% if has_photo %}
+    <img class="photo" src="/admin/reports/{{ report.id }}/photo" alt="The meal photo">
+    {% elif snap.photo %}
+    <p class="muted">The photo has been deleted.</p>
+    {% else %}
+    <p class="muted">Added without a photo.</p>
+    {% endif %}
+    {% if report.comment %}<h2>User's words</h2><p class="quote">{{ report.comment }}</p>{% endif %}
+  </section>
+  <section class="card">
+    <h2>What the app showed</h2>
+    <p><span class="tag verdict-{{ snap.verdict.code }}">{{ snap.verdict.code }}</span>
+      {% if snap.verdict.is_estimate %}<span class="tag warn">estimate</span>{% endif %}
+      {{ snap.totals.kcal|round|int }} kcal · {{ snap.totals.carbs_g|num }} g carbs · {{ snap.totals.sugar_g|num }} g sugar</p>
+    <p class="muted">Reasons: {% for r in snap.verdict.reason_codes %}{{ r.code|replace('_', ' ') }}{% if r.params %} ({% for k, v in r.params|dictsort %}{{ k }} {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}){% endif %}{% if not loop.last %}; {% endif %}{% else %}–{% endfor %} · swap: {{ snap.verdict.swap_id or '–' }} · rules {{ snap.rules_version }}</p>
+    <table class="list">
+      <thead><tr><th>Food on screen</th><th class="num">Grams</th><th>Oil</th></tr></thead>
+      <tbody>{% for i in snap['items'] %}<tr><td><a href="/admin/foods/{{ i.food_code }}">{{ i.name }}</a></td><td class="num">{{ i.grams|num }}</td><td>{{ i.fat_level or '–' }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% if snap.model_draft %}
+    <h2>What the model first said <span class="muted">({{ snap.model }})</span></h2>
+    <table class="list">
+      <thead><tr><th>Food</th><th class="num">Grams</th><th class="num">Confidence</th><th>Flagged</th></tr></thead>
+      <tbody>{% for i in snap.model_draft %}<tr><td>{{ i.food_code }}</td><td class="num">{{ i.grams|num }}</td><td class="num">{{ i.confidence if i.confidence is not none else '–' }}</td><td>{{ 'yes' if i.flagged else '' }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% endif %}
+  </section>
+</div>
+<section class="card">
+  {% if report.status == 'reviewed' %}
+  <p><span class="tag ok">Reviewed</span> by {{ report.reviewed_by }} on {{ report.reviewed_at.strftime('%d %b %Y') }}</p>
+  {% if report.review_note %}<p class="quote">{{ report.review_note }}</p>{% endif %}
+  {% else %}
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ admin.csrf }}">
+    <label>What was done <textarea name="note" rows="3" placeholder="For example: raised chicken karahi portion to 200 g; prompt unchanged"></textarea></label>
+    <button type="submit">Mark reviewed</button>
+  </form>
+  <p class="muted">Reviewing releases the photo to the normal 30-day deletion.</p>
+  {% endif %}
+</section>
+{% endblock %}

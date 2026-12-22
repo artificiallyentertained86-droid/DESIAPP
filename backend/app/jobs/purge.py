@@ -1,7 +1,8 @@
 """Delete what is no longer needed (DECISIONS D7.6).
 
-- Meal photos older than IMAGE_RETENTION_DAYS (section 4: 30 days). The scan row and the
-  model's food list stay for audits; they hold no photo and no personal details.
+- Meal photos older than IMAGE_RETENTION_DAYS (section 4: 30 days), unless held for a
+  'wrong result' review (90 days at most, D8.12). The scan row and the model's food list stay
+  for audits; they hold no photo and no personal details.
 - Sign-in codes that expired more than a day ago.
 - Refresh tokens that expired more than a day ago. Revoked tokens stay until they expire, so a
   stolen old token is still recognised as reuse (D2.4).
@@ -13,7 +14,7 @@ import logging
 from dataclasses import dataclass
 from datetime import timedelta
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
 from app.core import clock
@@ -41,7 +42,12 @@ def purge(session: Session, store: ImageStore) -> PurgeResult:
         scans = list(
             session.scalars(
                 select(Scan)
-                .where(Scan.image_url.is_not(None), Scan.created_at < cutoff)
+                .where(
+                    Scan.image_url.is_not(None),
+                    Scan.created_at < cutoff,
+                    # A photo held for a 'wrong result' review waits for it (D8.12).
+                    or_(Scan.keep_until.is_(None), Scan.keep_until < now),
+                )
                 .limit(BATCH)
                 .with_for_update(skip_locked=True)
             )

@@ -39,6 +39,8 @@ class Scan(IdTimestampMixin, Base):
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
     image_url: Mapped[str | None] = mapped_column(Text)
+    # A reported photo is kept past the 30-day deletion until reviewed, 90 days at most (D8.12).
+    keep_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     taken_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     meal_type: Mapped[str] = mapped_column(String(16), nullable=False)
     model_name: Mapped[str | None] = mapped_column(String(100))

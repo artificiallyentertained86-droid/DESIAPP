@@ -38,3 +38,18 @@ legend { font-weight: 700; padding: 0; float: left; width: 100%; margin-bottom: 
 .error { background: #fde8e8; color: #8a1c1c; border-radius: 8px; padding: 12px 16px; }
 .notice { background: #d6f0e0; color: #0d5a31; border-radius: 8px; padding: 12px 16px; }
 .history ul { padding-left: 18px; }
+.nav { display: flex; gap: 14px; margin-right: auto; }
+.nav a { color: #fff; text-decoration: none; opacity: .9; }
+.nav a:hover { text-decoration: underline; }
+.brand { margin-right: 8px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+@media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+.photo { width: 100%; border-radius: 8px; }
+.quote { background: #f4f7f5; border-left: 4px solid #b9c7be; padding: 8px 12px; white-space: pre-wrap; }
+.stats { margin-bottom: 16px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.big { font-size: 32px; font-weight: 700; margin: 4px 0; }
+.verdict-green { background: #d6f0e0; color: #0d5a31; }
+.verdict-yellow { background: #fff1cc; color: #6b4d00; }
+.verdict-red { background: #fde0e0; color: #8a1c1c; }
+.card + .card { margin-top: 0; }
+section.card { margin-bottom: 16px; }

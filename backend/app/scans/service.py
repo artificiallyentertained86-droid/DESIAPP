@@ -146,7 +146,8 @@ def confirm_scan(session: Session, user: User, scan_id: uuid.UUID, body: Confirm
     scan = _own_scan(session, user, scan_id)
     if scan.status not in CONFIRMABLE:
         raise AppError("scan_not_ready", "The photo is still being analysed.", 409)
-    if _confirmed_meal(session, scan) is not None:
+    if body.save and _confirmed_meal(session, scan) is not None:
+        # A preview is still allowed: the 'wrong result' report recomputes what was shown.
         raise AppError("already_confirmed", "This scan is already in the diary.", 409)
 
     drafts = {i.id: i for i in scan.items}

@@ -74,6 +74,9 @@ class Settings(BaseSettings):
     admin_sign_ins_per_15_min: int = 10
     admin_lock_after_failures: int = 5
 
+    # Closed pilot (D8.15): only these emails or @domains may create an account; empty = open
+    signup_allowlist: str = ""
+
     # Dietitian admin page (D7.11): "name:hash" entries separated by commas
     admin_users: str = ""
     admin_session_hours: int = 8

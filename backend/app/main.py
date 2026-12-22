@@ -9,6 +9,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.gzip import GZipMiddleware
 
 from app import __version__
+from app.admin.review import router as review_router
 from app.admin.routes import router as admin_router
 from app.api.v1.router import api_router
 from app.core import security
@@ -62,6 +63,7 @@ def create_app() -> FastAPI:
     register_error_handlers(app)
     app.include_router(api_router)
     app.include_router(admin_router)  # the dietitian's page (D7.11)
+    app.include_router(review_router)  # reports and pilot measures (D8.13, D8.14)
     return app
 
 

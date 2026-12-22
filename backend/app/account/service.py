@@ -10,6 +10,7 @@ from app.core import clock
 from app.meals.service import meal_out
 from app.models.auth import OtpCode
 from app.models.meal import MealLog, MealLogItem, Scan, ScanItem
+from app.models.report import ResultReport
 from app.models.user import User
 from app.targets.service import me
 from app.vision.store import ImageStore
@@ -32,6 +33,11 @@ def export_data(session: Session, user: User) -> dict:
         .where(Scan.user_id == user.id)
         .options(selectinload(Scan.items).selectinload(ScanItem.food))
         .order_by(Scan.taken_at)
+    )
+    reports = session.scalars(
+        select(ResultReport)
+        .where(ResultReport.user_id == user.id)
+        .order_by(ResultReport.created_at)
     )
     record(session, "data_exported", user.id)
     session.commit()
@@ -67,6 +73,16 @@ def export_data(session: Session, user: User) -> dict:
                 ],
             }
             for s in scans
+        ],
+        "wrong_result_reports": [
+            {
+                "sent_at": r.created_at.isoformat(),
+                "reason": r.reason,
+                "comment": r.comment,
+                "status": r.status,
+                "review_note": r.review_note,
+            }
+            for r in reports
         ],
     }
 

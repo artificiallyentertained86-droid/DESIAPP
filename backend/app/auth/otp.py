@@ -19,6 +19,16 @@ from app.models.auth import OtpCode
 from app.models.user import User
 
 
+def invited(email: str) -> bool:
+    """The pilot's invite list (D8.15): emails or @domains; empty means anyone may join."""
+    entries = [e.strip().lower() for e in get_settings().signup_allowlist.split(",") if e.strip()]
+    if not entries:
+        return True
+    email = email.lower()
+    domain = "@" + email.rpartition("@")[2]
+    return email in entries or domain in entries
+
+
 @dataclass(frozen=True)
 class Contact:
     """A normalised contact. Only email is enabled for now (D2.1)."""
@@ -102,6 +112,11 @@ def verify_code(
 
     user = session.scalar(select(User).where(User.email == contact.email))
     is_new = user is None
+    if is_new and not invited(contact.email):
+        # Checked after the code, so only the email's owner learns it is not on the list.
+        raise AppError(
+            "not_invited", "DesiPlate is in a closed pilot. Ask your clinic for an invitation.", 403
+        )
     if is_new and not consent:
         # The code stays valid so the app can resend it with consent.
         raise AppError("consent_required", "Please accept the privacy notice to continue.", 400)
