@@ -185,5 +185,15 @@ class S {
   static String get deleteAccountQuestion => t('deleteAccountQuestion');
   static String get deleteAccountBody => t('deleteAccountBody');
   static String get accountDeleted => t('accountDeleted');
+  static String get wrongResult => t('wrongResult');
+  static String get reportTitle => t('reportTitle');
+  static String get reportWrongFood => t('reportWrongFood');
+  static String get reportWrongAmount => t('reportWrongAmount');
+  static String get reportWrongVerdict => t('reportWrongVerdict');
+  static String get reportOther => t('reportOther');
+  static String get reportComment => t('reportComment');
+  static String get reportConsent => t('reportConsent');
+  static String get send => t('send');
+  static String get reportThanks => t('reportThanks');
   // END GENERATED GETTERS
 }

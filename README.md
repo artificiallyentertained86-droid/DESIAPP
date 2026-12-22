@@ -4,7 +4,7 @@ A meal-photo nutrition guide for people with diabetes in Pakistan. A person phot
 
 The vision model only names foods and estimates portions. Nutrition numbers come from the food table, and the verdict comes from plain rules code that a clinician can review. The app gives no insulin doses, medication advice or diagnosis.
 
-**Status: milestones M0 to M7 are complete: setup, food data, accounts and targets, rules engine, photo scanning, the phone app's seven screens, local fit (Urdu, Ramadan, offline), and hardening with the dietitian's admin page.**
+**Status: all milestones M0 to M8 are built. M8's tools are ready (accuracy benchmark, "wrong result" reports, pilot measures, pilot hosting); the benchmark itself needs 100 weighed meal photos, a dietitian and an Anthropic API key, and the pilot needs a server (see the M8 section).**
 
 - The database has every table from section 4 of the spec.
 - The food table holds 202 Pakistani foods with Urdu and Roman Urdu names and local portions. **All values are draft estimates, marked unverified, waiting for dietitian review** (see `data/README.md`).
@@ -19,6 +19,7 @@ The vision model only names foods and estimates portions. Nutrition numbers come
 
 - **Local fit (M6):** every screen in English, Urdu (right to left) and Roman Urdu, switchable in settings. Ramadan mode (offered once when Ramadan starts, by the Umm al-Qura calendar) turns meals into suhoor, iftar and night snack, with iftar swaps and a fixed note to talk to a doctor before fasting on insulin or tablets. Without internet the app still opens, searches its saved copy of the food table, and keeps photos and meals on the phone until it can send them. **The Urdu and Roman Urdu wording is a draft for a native speaker to review.**
 - **Hardening and admin (M7):** users can download all their data and delete their account from the app's settings. Photos are encrypted before they are stored (on disk or in a private S3 bucket) and deleted after 30 days. Production answers only over HTTPS, with security headers and per-IP limits on sign-in. A password-protected page at `/admin` lets the dietitian edit, add and verify foods; changes reach the app at once. `SECURITY.md` is the penetration checklist: most of it is checked by tests on every push, the rest are steps for the launch server.
+- **Benchmark and pilot (M8):** `benchmark/` holds the section 12 accuracy test: weighed meals, the dietitian's verdicts and a runner that scores the app against the five targets and names the weakest foods. The result screen has a **Wrong result?** button (with consent) feeding a review queue on the admin page, which also shows the pilot's weekly measures. `DEPLOY.md` puts the server online with HTTPS for the pilot and builds the app the pilot users install.
 
 See `DECISIONS.md` for assumptions and open questions.
 
@@ -98,6 +99,7 @@ With `OTP_DELIVERY=console` the sign-in code appears in the API log: `docker com
 - `test/offline_test.dart`: the offline queue (send later with the right day, waiting longer after each failure, refused meals, photos still analysing, surviving a restart) and the food cache (ETag, offline search in three scripts).
 - `test/m6_screens_test.dart`: Ramadan mode and its once-a-year offer, changing language, queuing a photo and a manual meal without internet, the "ready to check" notice, opening offline, and signing out with meals not sent.
 - `test/m7_screens_test.dart`: downloading your data through the share sheet, deleting the account (asks first, clears the server and the phone), and both buttons off without internet.
+- `test/m8_report_test.dart`: the **Wrong result?** sheet needs a reason and consent, sends once and thanks; a report from a scan carries the scan and the checked items.
 
 UI text lives in `mobile/assets/i18n/{en,ur,ur_roman}.json`. To add a text: add the key to all three files, then run `python3 tool/gen_strings.py` in `mobile/` to regenerate the getters in `lib/strings.dart`. The backend suite checks the files match.
 
@@ -135,6 +137,8 @@ backend/            FastAPI app, Alembic migrations, tests, Dockerfile
   app/admin/        the dietitian's food-table page at /admin (templates, sign-in)
   app/account/      data export and account deletion
   app/jobs/         purge.py: deletes old photos, codes and tokens
+  app/benchmark/    the accuracy benchmark: dataset checks, runner, scoring, report
+  app/reports/      "wrong result" reports
   app/schemas/      API response shapes
   app/api/v1/       routes under /v1
   alembic/          database migrations
@@ -158,6 +162,9 @@ data/               food table CSV and portion unit labels (see data/README.md)
 openapi.yaml        generated API description; regenerate with `make openapi`
 DECISIONS.md        assumptions and open questions, per milestone
 SECURITY.md         penetration checklist: automated tests and launch steps
+DEPLOY.md           putting the pilot online (VPS, HTTPS, release app)
+benchmark/          the section 12 accuracy benchmark: data templates, food codes, results
+deploy/Caddyfile    HTTPS for the pilot server
 ```
 
 ## Environment variables
@@ -185,7 +192,27 @@ All settings come from environment variables or a `.env` file at the repository 
 | `PURGE_INTERVAL_HOURS` | M7 | How often the API deletes old photos, codes and tokens (default 6; 0 = only `python -m app.jobs.purge`) |
 | `ADMIN_USERS` | M7 | Accounts for `/admin`: `name:hash`, comma-separated, made with `python -m scripts.admin_password NAME`. Empty: the page is off |
 | `FORWARDED_ALLOW_IPS` | M7 | Address of the reverse proxy whose `X-Forwarded-Proto` the API trusts (default `127.0.0.1`) |
+| `SIGNUP_ALLOWLIST` | M8 | Pilot invite list: emails or `@domain`, comma-separated. Only they can create an account; empty means anyone |
+| `DOMAIN` | M8 | The pilot server's address for `docker-compose.prod.yml` (see `DEPLOY.md`) |
 | `IP_CODE_REQUESTS_PER_HOUR`, `IP_CODE_CHECKS_PER_10_MIN`, `IP_REFRESHES_PER_10_MIN`, `ADMIN_SIGN_INS_PER_15_MIN` | M7 | Per-IP limits (defaults 20, 30, 60, 10) |
+
+## M8: real photo recognition, the benchmark and the pilot
+
+**1. Use the real vision model on your computer.** In the `desiplate` folder, make your settings file once (Command Prompt): `copy .env.example .env`. Open `.env` in Notepad and set:
+
+```
+VISION_PROVIDER=anthropic
+VISION_MODEL=claude-sonnet-5-5
+ANTHROPIC_API_KEY=sk-ant-...your key...
+```
+
+(Create the key at console.anthropic.com → API keys; check docs.claude.com for current model names.) Restart the server: stop it with Ctrl+C, then `docker compose up --build`. Scans on the phone now recognise the real food. Each scan costs a little; the key stays on the server, never in the app.
+
+**2. The accuracy benchmark.** Follow `benchmark/README.md`: photograph and weigh at least 100 meals, fill `benchmark/meals.csv` and `benchmark/components.csv`, have the dietitian add the expected verdicts, then `docker compose --profile tools run --rm benchmark --check` and, when it is clean, `docker compose --profile tools run --rm benchmark`. The report in `benchmark/results/…/summary.md` shows each section 12 target as met or not, the weakest foods and the worst meals. Fix the food table on the admin page, re-score free with `--reuse-answers`, and write a plan for each target still missed (section 13, M8).
+
+**3. "Wrong result" reports.** On the result screen, **Wrong result?** asks what looks wrong, an optional comment and consent, then sends the meal (and photo) for review. On the admin page, **Reports** lists them for the weekly review with the dietitian; **Pilot** shows the section 12 pilot measures per week.
+
+**4. The pilot.** `DEPLOY.md` puts the server online with HTTPS and an invite list, and builds the app file for the 20 to 30 pilot users.
 
 ## Security and deployment (M7)
 

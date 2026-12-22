@@ -145,5 +145,15 @@
   "deleteAccount": "Mera account khatam karein",
   "deleteAccountQuestion": "Apna account khatam karein?",
   "deleteAccountBody": "Is se aap ki profile, hadaf, khane aur tasveerein DesiPlate se hamesha ke liye khatam ho jayengi. Yeh wapas nahin ho sakta. Aap pehle apna data download kar sakte hain.",
-  "accountDeleted": "Aap ka account aur data khatam kar diya gaya hai."
+  "accountDeleted": "Aap ka account aur data khatam kar diya gaya hai.",
+  "wrongResult": "Nateeja ghalat hai?",
+  "reportTitle": "Kya ghalat lag raha hai?",
+  "reportWrongFood": "Ghalat khana",
+  "reportWrongAmount": "Ghalat miqdaar",
+  "reportWrongVerdict": "Faisla ghalat lagta hai",
+  "reportOther": "Kuch aur",
+  "reportComment": "Mazeed batayein (ikhtiyari)",
+  "reportConsent": "Yeh khana aur is ki tasveer DesiPlate ki jaiza team ke saath share karein. Mahir-e-ghizaiyat ise dekh kar ghaltiyan theek karta hai.",
+  "send": "Bhejein",
+  "reportThanks": "Shukriya. Team is ka jaiza legi."
 }

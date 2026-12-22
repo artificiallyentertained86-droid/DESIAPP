@@ -1,0 +1,6 @@
+# Caddy gets and renews the HTTPS certificate for {$DOMAIN} by itself (Let's Encrypt).
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy api:8000
+	# The API already sends HSTS and the other security headers (D7.7, D7.8).
+}

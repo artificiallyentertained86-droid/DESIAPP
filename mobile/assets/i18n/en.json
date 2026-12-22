@@ -145,5 +145,15 @@
   "deleteAccount": "Delete my account",
   "deleteAccountQuestion": "Delete your account?",
   "deleteAccountBody": "This deletes your profile, targets, meals and photos from DesiPlate for good. It cannot be undone. You can download your data first.",
-  "accountDeleted": "Your account and data have been deleted."
+  "accountDeleted": "Your account and data have been deleted.",
+  "wrongResult": "Wrong result?",
+  "reportTitle": "What looks wrong?",
+  "reportWrongFood": "Wrong food",
+  "reportWrongAmount": "Wrong amount",
+  "reportWrongVerdict": "The verdict seems wrong",
+  "reportOther": "Something else",
+  "reportComment": "Tell us more (optional)",
+  "reportConsent": "Share this meal and its photo with the DesiPlate review team. A dietitian looks at it to fix mistakes.",
+  "send": "Send",
+  "reportThanks": "Thank you. The team will review it."
 }

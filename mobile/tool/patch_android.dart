@@ -47,5 +47,10 @@ void main() {
     );
     gradle.writeAsStringSync(patched);
   }
+  // flutter create adds a sample test for a MyApp class this app does not have (D8.17).
+  final sample = File('test/widget_test.dart');
+  if (sample.existsSync() && sample.readAsStringSync().contains('MyApp')) {
+    sample.deleteSync();
+  }
   stdout.writeln('Android project patched.');
 }

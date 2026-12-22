@@ -158,6 +158,16 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
     return meal;
   }
 
+  /// "Wrong result?" from the result screen: the items as they were checked (D8.11).
+  Future<void> _report(String reason, String? comment) =>
+      AppScope.read(context).notifier!.api.reportResult(
+            scanId: widget.scan?.id,
+            mealType: widget.mealType,
+            items: _items.map((i) => i.toInput()).toList(),
+            reason: reason,
+            comment: comment,
+          );
+
   /// No internet while adding a meal by hand: save it on the phone, send it later (D6.12).
   Future<void> _saveOffline() async {
     final state = AppScope.read(context).notifier!;
@@ -182,7 +192,11 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
       final preview = await _send(save: false);
       if (!mounted) return;
       Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => ResultScreen(meal: preview, onSave: () => _send(save: true)),
+        builder: (_) => ResultScreen(
+          meal: preview,
+          onSave: () => _send(save: true),
+          onReport: _report,
+        ),
       ));
     } on ApiException catch (e) {
       if (e.isNetwork && widget.scan == null && mounted) {

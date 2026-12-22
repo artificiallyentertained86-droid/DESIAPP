@@ -2,6 +2,39 @@
 
 This file records choices made where the build spec is silent, plus open questions for the product owner. Newest milestone at the top.
 
+## M8: Benchmark and pilot
+
+### Assumptions
+
+| # | Decision | Why |
+| --- | --- | --- |
+| D8.1 | The benchmark kit lives in `benchmark/`: `meals.csv` (one row per meal: id, photo, meal type, home or restaurant, the dietitian's expected verdict), `components.csv` (one row per weighed food: meal id, food code, grams, oil level) and `profile.yaml` (the reference person the dietitian judges for). Plain CSV, so Excel or Google Sheets can fill it | Section 12: weigh every component; a dietitian records the expected verdict for a reference profile |
+| D8.2 | The reference profile defaults to the spec's first test case (man, 40, 80 kg, 175 cm, moderate activity, type 2, maintain, no insulin). Each meal is judged as if it were the only meal that day. The clinician may change `profile.yaml` before the run | Section 12: "the clinician confirms or changes these targets" |
+| D8.3 | The runner sends each photo through the same code the app uses (photo preparation, model call with one retry, food mapping, portion conversion, flags, the ×1.25 uncertainty, the rules engine) and confirms the draft **unchanged**. Nothing goes into any diary | Section 12, step 3: "without edits" |
+| D8.4 | The truth for each meal is the rules engine applied to the **weighed** components. The report shows two agreements: app versus dietitian (the target), and truth versus dietitian. When the second is low, the rules or targets need the clinician, not the photo model | Separates "the model misjudged the plate" from "the rules disagree with the dietitian" |
+| D8.5 | Food identified correctly = share of weighed components whose food code the model found (each found food can match one component). A near miss in the same category (for example chicken karahi for chicken qorma) is reported separately but does not count | Section 12, measure 1; near misses matter less for nutrition but are still wrong foods |
+| D8.6 | Calorie error per meal = \|app kcal − weighed kcal\| ÷ weighed kcal. The report gives the median and the 90th percentile | Section 12, measures 2 and 3 |
+| D8.7 | "Red meals shown as green" is counted among the meals the dietitian marked red (the stricter reading). The share among all meals is shown too | Section 12, measure 5: the harmful mistake; the stricter reading is safer |
+| D8.8 | Every share is shown with a 95% range (Wilson interval), and a target counts as met only when the measured value meets it; the range shows how much 100 meals can tell | With 100 meals, one meal is one percentage point; small groups (red meals) are uncertain |
+| D8.9 | Each run saves the model's raw answers. `--reuse-answers` scores again without calling the model (free): use it after changing the food table or rules. A new prompt or model needs a fresh run | Section 12, step 4: keep the dataset to re-run; the API costs money |
+| D8.10 | The report lists the weakest foods (most often missed, largest portion error) so the dietitian and the prompt can be fixed where it matters | Section 13, M8: fix the weakest foods and prompts |
+| D8.11 | "Wrong result" reports: the result screen has a **Wrong result?** button. The user picks what looks wrong (food, amount, verdict, other), may add a comment, and must tick consent to share the photo and meal with the review team. The server stores a snapshot it recomputes itself (items, totals, verdict, rules version); it never trusts numbers sent by the phone | Section 12, pilot: "with the user's consent" |
+| D8.12 | A reported photo is kept past the 30-day deletion until the report is reviewed, and at most 90 days. Deleting the account deletes the reports and photos too | Reviewers need the photo; retention stays bounded |
+| D8.13 | The admin page gets **Reports** (open first, photo, items, verdict, the user's words, a review note, mark reviewed) and **Pilot** (the section 12 measures per week, CSV download). Reports show no email, only a short user code | The weekly review needs no identity |
+| D8.14 | Pilot measures: active users and scans per week; share of scanned items the user changed (food or grams) before saving; time from upload to saved meal (median); share of users who scan in their fourth week. Computed from data already stored, no tracking added to the app | Section 12, pilot tracking |
+| D8.15 | An optional invite list (`SIGNUP_ALLOWLIST`: emails or `@clinic-domain.pk`, comma-separated) limits who can create an account. Existing accounts always sign in. Empty means open | A closed pilot of 20 to 30 people from named clinics |
+| D8.16 | Pilot hosting: `docker-compose.prod.yml` adds Caddy (automatic HTTPS) in front of the API, keeps the database private, and reads secrets from `.env`. The pilot app is a release APK built with the server's https address and shared directly with the pilot users (no Play Store yet) | Section 11 HTTPS; the quickest safe way to reach 20 to 30 phones |
+| D8.17 | `tool/patch_android.dart` also removes the sample `test/widget_test.dart` that `flutter create` adds, because it refers to a class our app does not have | Found during the phone test |
+
+### Open questions
+
+| # | Question | Needed by |
+| --- | --- | --- |
+| Q19 | Does the clinician accept the five targets in section 12 and the reference profile in `benchmark/profile.yaml`? | Before the benchmark run |
+| Q20 | Which server will host the pilot (a VPS in Pakistan or nearby, for example), and which domain name? | Before the pilot |
+| Q21 | Which clinic(s) and how are pilot users invited (email list for `SIGNUP_ALLOWLIST`)? | Before the pilot |
+| Q22 | Budget for the vision model: about 100 benchmark photos plus pilot use (roughly 25 people × 3 scans a day × 28 days ≈ 2,100 scans) | Before the benchmark run |
+
 ## M7: Hardening and admin
 
 ### Assumptions

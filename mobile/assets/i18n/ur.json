@@ -145,5 +145,15 @@
   "deleteAccount": "میرا اکاؤنٹ ختم کریں",
   "deleteAccountQuestion": "اپنا اکاؤنٹ ختم کریں؟",
   "deleteAccountBody": "اس سے آپ کی پروفائل، ہدف، کھانے اور تصاویر DesiPlate سے ہمیشہ کے لیے ختم ہو جائیں گی۔ یہ واپس نہیں ہو سکتا۔ آپ پہلے اپنا ڈیٹا ڈاؤن لوڈ کر سکتے ہیں۔",
-  "accountDeleted": "آپ کا اکاؤنٹ اور ڈیٹا ختم کر دیا گیا ہے۔"
+  "accountDeleted": "آپ کا اکاؤنٹ اور ڈیٹا ختم کر دیا گیا ہے۔",
+  "wrongResult": "نتیجہ غلط ہے؟",
+  "reportTitle": "کیا غلط لگ رہا ہے؟",
+  "reportWrongFood": "غلط کھانا",
+  "reportWrongAmount": "غلط مقدار",
+  "reportWrongVerdict": "فیصلہ غلط لگتا ہے",
+  "reportOther": "کچھ اور",
+  "reportComment": "مزید بتائیں (اختیاری)",
+  "reportConsent": "یہ کھانا اور اس کی تصویر DesiPlate کی جائزہ ٹیم کے ساتھ شیئر کریں۔ ماہرِ غذائیت اسے دیکھ کر غلطیاں ٹھیک کرتا ہے۔",
+  "send": "بھیجیں",
+  "reportThanks": "شکریہ۔ ٹیم اس کا جائزہ لے گی۔"
 }

@@ -3,17 +3,21 @@ import 'package:flutter/material.dart';
 import '../api/models.dart';
 import '../app.dart';
 import '../strings.dart';
+import '../widgets/report_sheet.dart';
 import '../widgets/verdict.dart';
 import 'messages.dart';
 
 /// Screen 6: the verdict badge with words, numbers, reasons, one swap, notes, "Save to diary".
 class ResultScreen extends StatefulWidget {
-  const ResultScreen({super.key, required this.meal, required this.onSave});
+  const ResultScreen({super.key, required this.meal, required this.onSave, this.onReport});
 
   final Meal meal;
 
   /// Sends the same meal again with save: true.
   final Future<Meal> Function() onSave;
+
+  /// "Wrong result?" (D8.11); no button when null.
+  final SendReport? onReport;
 
   @override
   State<ResultScreen> createState() => _ResultScreenState();
@@ -37,6 +41,13 @@ class _ResultScreenState extends State<ResultScreen> {
         setState(() => _busy = false);
         showError(context, e);
       }
+    }
+  }
+
+  Future<void> _report() async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (await showReportSheet(context, widget.onReport!)) {
+      messenger.showSnackBar(SnackBar(content: Text(S.reportThanks)));
     }
   }
 
@@ -107,6 +118,16 @@ class _ResultScreenState extends State<ResultScreen> {
               onPressed: _busy ? null : _save,
             ),
           ),
+          if (widget.onReport != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: TextButton.icon(
+                key: const Key('wrong-result'),
+                icon: const Icon(Icons.flag_outlined),
+                label: Text(S.wrongResult),
+                onPressed: _busy ? null : _report,
+              ),
+            ),
           if (footer != null)
             Padding(
               padding: const EdgeInsets.only(top: 16),

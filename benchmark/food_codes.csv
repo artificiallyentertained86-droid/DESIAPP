@@ -1,0 +1,203 @@
+﻿food_code,name_en,name_roman,name_ur,category,portions
+paratha_aloo,Aloo paratha,aloo paratha,آلو پراٹھا,breads,paratha = 120 g
+roti_bajra,Bajra roti (millet),bajre ki roti,باجرے کی روٹی,breads,roti = 50 g
+bakarkhani,Bakarkhani,bakarkhani,باقرخانی,breads,piece = 40 g
+generic_bread,"Bread, unknown type",koi roti,روٹی (نامعلوم),breads,roti = 60 g
+bread_brown,Brown bread (whole wheat),brown bread,براؤن بریڈ,breads,slice = 30 g
+roti_wheat,Chapati (whole wheat roti),atta roti,چپاتی,breads,roti = 40 g
+roti_ghee,Chapati with ghee,chupri roti,چپڑی روٹی,breads,roti = 45 g
+roti_khamiri,Khamiri roti,khamiri roti,خمیری روٹی,breads,roti = 80 g
+paratha_lachha,Lachha paratha,lachha paratha,لچھا پراٹھا,breads,paratha = 90 g
+roti_makai,Makki di roti (corn roti),makki ki roti,مکئی کی روٹی,breads,roti = 60 g
+naan_plain,Naan,naan,نان,breads,naan = 90 g
+paratha_plain,Paratha,paratha,پراٹھا,breads,paratha = 80 g
+puri,Puri,puri,پوری,breads,puri = 25 g
+naan_roghni,Roghni naan (butter naan),roghni naan,روغنی نان,breads,naan = 100 g
+roti_white,Roti (white flour),maida roti,میدے کی روٹی,breads,roti = 40 g
+rusk,Rusk,rusk,رس,breads,piece = 12 g
+sheermal,Sheermal,sheermal,شیرمال,breads,piece = 90 g
+roti_tandoori,Tandoori roti,tandoori roti,تندوری روٹی,breads,roti = 80 g
+bread_white,White bread,double roti,سفید ڈبل روٹی,breads,slice = 28 g
+egg_bhurji,Anda bhurji (scrambled masala egg),khagina,خاگینہ,breakfast,"egg = 60 g, katori (bowl about 150 ml) = 100 g"
+anda_paratha,Anda paratha (egg paratha),anda paratha,انڈا پراٹھا,breakfast,paratha = 130 g
+egg_boiled,Boiled egg,ubla anda,ابلا انڈا,breakfast,egg = 50 g
+bread_butter,Bread and butter,bread makhan,بریڈ مکھن,breakfast,slice = 33 g
+generic_breakfast,"Breakfast item, unknown",koi nashta,ناشتہ (نامعلوم),breakfast,small plate = 150 g
+cheese_slice,Cheese slice,cheese,چیز,breakfast,slice = 20 g
+cornflakes,Cornflakes (dry),cornflakes,کارن فلیکس,breakfast,small bowl = 30 g
+dahi,Dahi (plain yogurt),dahi,دہی,breakfast,"tablespoon = 20 g, katori (bowl about 150 ml) = 150 g"
+daliya,Daliya (wheat porridge with milk),daliya,دلیہ,breakfast,small bowl = 200 g
+egg_fried,Fried egg,anda fry,فرائی انڈا,breakfast,egg = 46 g
+halwa_puri_plate,"Halwa puri plate (2 puri, halwa, chana)",halwa puri,حلوہ پوری,breakfast,medium plate = 280 g
+oats_porridge,Oats porridge with milk (no sugar),oats,اوٹس,breakfast,small bowl = 200 g
+omelette,Omelette,omelette,آملیٹ,breakfast,"egg = 50 g, piece = 100 g"
+daal_chana,Chana daal,chanay ki daal,چنے کی دال,daal_legumes,"serving spoon = 60 g, small bowl = 100 g, katori (bowl about 150 ml) = 150 g"
+chana_masala,Chana masala (chickpea curry),cholay,چنا مصالحہ,daal_legumes,"serving spoon = 60 g, small bowl = 100 g, katori (bowl about 150 ml) = 150 g"
+daal_gosht,Daal gosht (lentils with meat),daal gosht,دال گوشت,daal_legumes,"serving spoon = 70 g, katori (bowl about 150 ml) = 180 g"
+daal_makhani,Daal makhani,daal makhani,دال مکھنی,daal_legumes,"serving spoon = 60 g, small bowl = 100 g, katori (bowl about 150 ml) = 150 g"
+generic_daal,"Daal or beans, unknown",koi daal,دال (نامعلوم),daal_legumes,katori (bowl about 150 ml) = 150 g
+lobia,Lobia (black-eyed beans),lobia,لوبیا,daal_legumes,"serving spoon = 60 g, small bowl = 100 g, katori (bowl about 150 ml) = 150 g"
+daal_mash,Mash daal (white urad),mash ki daal,ماش کی دال,daal_legumes,"serving spoon = 60 g, small bowl = 100 g, katori (bowl about 150 ml) = 150 g"
+daal_masoor,Masoor daal (red lentils),masoor ki daal,مسور کی دال,daal_legumes,"serving spoon = 60 g, small bowl = 100 g, katori (bowl about 150 ml) = 150 g"
+daal_mixed,Mixed daal,mix daal,مکس دال,daal_legumes,"serving spoon = 60 g, small bowl = 100 g, katori (bowl about 150 ml) = 150 g"
+daal_moong,Moong daal,moong ki daal,مونگ کی دال,daal_legumes,"serving spoon = 60 g, small bowl = 100 g, katori (bowl about 150 ml) = 150 g"
+rajma,Rajma (red kidney beans),rajma,راجما,daal_legumes,"serving spoon = 60 g, small bowl = 100 g, katori (bowl about 150 ml) = 150 g"
+daal_masoor_whole,Whole masoor daal,sabut masoor,ثابت مسور,daal_legumes,"serving spoon = 60 g, small bowl = 100 g, katori (bowl about 150 ml) = 150 g"
+chai_sugar,Chai with sugar (doodh patti),cheeni wali chai,چینی والی چائے,drinks,cup (about 150 ml) = 150 g
+chai_no_sugar,Chai without sugar,pheeki chai,پھیکی چائے,drinks,cup (about 150 ml) = 150 g
+coffee_milk_sugar,Coffee with milk and sugar,coffee,کافی,drinks,cup (about 150 ml) = 150 g
+juice_orange_fresh,Fresh orange juice,maltay ka ras,مالٹے کا رس,drinks,glass (250 ml) = 250 g
+kahwa,Kahwa or green tea (no sugar),qehwa,قہوہ,drinks,cup (about 150 ml) = 150 g
+chai_kashmiri,Kashmiri chai (pink tea),kashmiri chai,کشمیری چائے,drinks,cup (about 150 ml) = 150 g
+lassi_salted,Lassi (salted),namkeen lassi,نمکین لسی,drinks,glass (250 ml) = 250 g
+lassi_sweet,Lassi (sweet),meethi lassi,میٹھی لسی,drinks,glass (250 ml) = 250 g
+lemonade,"Lemonade (sikanjabeen, with sugar)",nimbu pani,لیموں پانی,drinks,glass (250 ml) = 250 g
+milk,Milk (whole),doodh,دودھ,drinks,"cup (about 150 ml) = 150 g, glass (250 ml) = 250 g"
+milkshake,Milkshake (mango or banana),milk shake,ملک شیک,drinks,glass (250 ml) = 250 g
+juice_packaged,Packaged fruit juice,dabbay wala juice,ڈبے کا جوس,drinks,glass (250 ml) = 250 g
+rooh_afza,Rooh Afza drink (with water),rooh afza,روح افزا,drinks,glass (250 ml) = 250 g
+rooh_afza_milk,Rooh Afza with milk,doodh sharbat,دودھ شربت,drinks,glass (250 ml) = 250 g
+soft_drink_diet,Soft drink (diet or zero sugar),diet drink,ڈائٹ کولڈ ڈرنک,drinks,"glass (250 ml) = 250 g, can (330 ml) = 330 g"
+soft_drink,Soft drink (regular),cold drink,کولڈ ڈرنک,drinks,"glass (250 ml) = 250 g, can (330 ml) = 330 g"
+sugarcane_juice,Sugarcane juice,ganne ka ras,گنے کا رس,drinks,glass (250 ml) = 250 g
+generic_drink,"Sweet drink, unknown",koi meetha mashroob,مشروب (نامعلوم),drinks,glass (250 ml) = 250 g
+achar,Achar (pickle),achar,اچار,extras,teaspoon = 10 g
+butter,Butter,makhan,مکھن,extras,"teaspoon = 5 g, tablespoon = 14 g"
+cooking_oil,Cooking oil,tel,تیل,extras,"teaspoon = 5 g, tablespoon = 14 g"
+cream,Cream (malai),malai,ملائی,extras,tablespoon = 15 g
+ghee,Desi ghee,desi ghee,دیسی گھی,extras,"teaspoon = 5 g, tablespoon = 13 g"
+chutney_green,Green chutney (mint),hari chutney,ہری چٹنی,extras,tablespoon = 15 g
+chutney_imli,Imli chutney (sweet tamarind),imli ki chutney,املی کی چٹنی,extras,tablespoon = 20 g
+ketchup,Ketchup,ketchup,کیچپ,extras,tablespoon = 15 g
+mayonnaise,Mayonnaise,mayo,مایونیز,extras,tablespoon = 14 g
+generic_extra,"Sauce or spread, unknown",koi chatni,چٹنی (نامعلوم),extras,tablespoon = 15 g
+apple,Apple,saib,سیب,fruit,medium fruit = 170 g
+banana,Banana,kela,کیلا,fruit,medium fruit = 110 g
+chikoo,Chikoo (sapodilla),chikoo,چیکو,fruit,medium fruit = 100 g
+dates,Dates (khajoor),khajoor,کھجور,fruit,piece = 8 g
+generic_fruit,"Fruit, unknown",koi phal,پھل (نامعلوم),fruit,medium fruit = 150 g
+grapes,Grapes,angoor,انگور,fruit,katori (bowl about 150 ml) = 100 g
+guava,Guava,amrood,امرود,fruit,medium fruit = 100 g
+mango,Mango,aam,آم,fruit,"katori (bowl about 150 ml) = 150 g, medium fruit = 200 g"
+melon,Melon (kharbooza),kharbooza,خربوزہ,fruit,katori (bowl about 150 ml) = 150 g
+orange,Orange or kinnow,kinno,کینو,fruit,medium fruit = 130 g
+papaya,Papaya,papita,پپیتا,fruit,katori (bowl about 150 ml) = 150 g
+peach,Peach,aaru,آڑو,fruit,medium fruit = 150 g
+pear,Pear (nashpati),nashpati,ناشپاتی,fruit,medium fruit = 170 g
+plum,Plum (aloo bukhara),aloo bukhara,آلو بخارا,fruit,medium fruit = 65 g
+pomegranate,Pomegranate,anar,انار,fruit,katori (bowl about 150 ml) = 100 g
+strawberry,Strawberries,strawberry,اسٹرابیری,fruit,katori (bowl about 150 ml) = 150 g
+watermelon,Watermelon,tarbooz,تربوز,fruit,katori (bowl about 150 ml) = 150 g
+aloo_gosht,Aloo gosht (meat with potato),aloo gosht,آلو گوشت,meat_curries,"serving spoon = 70 g, katori (bowl about 150 ml) = 180 g, small plate = 250 g"
+bhuna_gosht,Bhuna gosht,bhuna gosht,بھنا گوشت,meat_curries,"serving spoon = 70 g, katori (bowl about 150 ml) = 180 g, small plate = 250 g"
+bihari_boti,Bihari boti,bihari boti,بہاری بوٹی,meat_curries,"piece = 80 g, skewer = 80 g"
+chapli_kebab,Chapli kebab,chapli kabab,چپلی کباب,meat_curries,piece = 100 g
+chicken_broast,Chicken broast (fried chicken),broast,بروسٹ,meat_curries,piece = 150 g
+chicken_handi,Chicken handi,chicken handi,چکن ہانڈی,meat_curries,"serving spoon = 70 g, katori (bowl about 150 ml) = 180 g, small plate = 250 g"
+chicken_jalfrezi,Chicken jalfrezi,chicken jalfrezi,چکن جلفریزی,meat_curries,"serving spoon = 70 g, katori (bowl about 150 ml) = 180 g, small plate = 250 g"
+chicken_karahi,Chicken karahi (home),chicken karahi,چکن کڑاہی,meat_curries,"serving spoon = 70 g, katori (bowl about 150 ml) = 180 g, small plate = 250 g"
+chicken_karahi_restaurant,Chicken karahi (restaurant),hotel wali karahi,چکن کڑاہی (ہوٹل),meat_curries,"serving spoon = 70 g, katori (bowl about 150 ml) = 180 g, small plate = 250 g"
+korma_chicken,Chicken korma,chicken qorma,چکن قورمہ,meat_curries,"serving spoon = 70 g, katori (bowl about 150 ml) = 180 g, small plate = 250 g"
+chicken_roast,Chicken sajji or steam roast,sajji,سجی,meat_curries,"piece = 150 g, small plate = 250 g"
+chicken_curry,Chicken salan (curry),chicken salan,چکن سالن,meat_curries,"serving spoon = 70 g, katori (bowl about 150 ml) = 180 g, small plate = 250 g"
+chicken_tikka,Chicken tikka or tandoori chicken,chicken tikka,چکن تکہ,meat_curries,"skewer = 100 g, piece = 150 g"
+egg_curry,Egg curry,anday ka salan,انڈے کا سالن,meat_curries,"egg = 70 g, katori (bowl about 150 ml) = 150 g"
+fish_curry,Fish curry,machli ka salan,مچھلی کا سالن,meat_curries,"serving spoon = 70 g, katori (bowl about 150 ml) = 180 g, small plate = 250 g"
+fish_fried,Fried fish,fried machli,فرائی مچھلی,meat_curries,"piece = 100 g, small plate = 200 g"
+haleem,Haleem,haleem,حلیم,meat_curries,"serving spoon = 70 g, katori (bowl about 150 ml) = 200 g"
+karela_gosht,Karela gosht (bitter gourd with meat),karela gosht,کریلے گوشت,meat_curries,"serving spoon = 70 g, katori (bowl about 150 ml) = 180 g, small plate = 250 g"
+keema,Keema (minced meat),qeema,قیمہ,meat_curries,"serving spoon = 60 g, katori (bowl about 150 ml) = 150 g"
+keema_matar,Keema matar (mince with peas),qeema matar,قیمہ مٹر,meat_curries,"serving spoon = 60 g, katori (bowl about 150 ml) = 150 g"
+kofta_curry,Kofta curry,koftay,کوفتے,meat_curries,"serving spoon = 70 g, katori (bowl about 150 ml) = 180 g, small plate = 250 g"
+maghaz,Maghaz masala (brain),maghaz,مغز,meat_curries,"serving spoon = 60 g, katori (bowl about 150 ml) = 120 g"
+generic_curry,"Meat curry, medium oil",koi salan,سالن (نامعلوم),meat_curries,katori (bowl about 150 ml) = 180 g
+mutton_karahi,Mutton karahi,mutton karahi,مٹن کڑاہی,meat_curries,"serving spoon = 70 g, katori (bowl about 150 ml) = 180 g, small plate = 250 g"
+korma_mutton,Mutton korma,mutton qorma,مٹن قورمہ,meat_curries,"serving spoon = 70 g, katori (bowl about 150 ml) = 180 g, small plate = 250 g"
+nihari,Nihari (home),nihari,نہاری,meat_curries,"serving spoon = 70 g, katori (bowl about 150 ml) = 200 g"
+nihari_restaurant,Nihari (restaurant),hotel wali nihari,نہاری (ہوٹل),meat_curries,"serving spoon = 70 g, katori (bowl about 150 ml) = 250 g"
+palak_gosht,Palak gosht (spinach with meat),palak gosht,پالک گوشت,meat_curries,"serving spoon = 70 g, katori (bowl about 150 ml) = 180 g, small plate = 250 g"
+paya,Paya (trotters),paye,پائے,meat_curries,"serving spoon = 70 g, katori (bowl about 150 ml) = 200 g"
+seekh_kebab,Seekh kebab,seekh kabab,سیخ کباب,meat_curries,"skewer = 60 g, piece = 60 g"
+shami_kebab,Shami kebab,shami kabab,شامی کباب,meat_curries,piece = 50 g
+biryani_beef,Beef or mutton biryani,gosht biryani,گوشت بریانی,rice_dishes,"serving spoon = 60 g, small plate = 200 g, medium plate = 300 g, large plate = 450 g"
+pulao_beef,Beef or mutton pulao,gosht pulao,گوشت پلاؤ,rice_dishes,"serving spoon = 60 g, small plate = 200 g, medium plate = 300 g, large plate = 450 g"
+rice_brown,Brown rice (boiled),brown chawal,براؤن چاول,rice_dishes,"serving spoon = 50 g, katori (bowl about 150 ml) = 120 g, small plate = 150 g, medium plate = 250 g"
+biryani_chicken,Chicken biryani (home),chicken biryani,چکن بریانی,rice_dishes,"serving spoon = 60 g, small plate = 200 g, medium plate = 300 g, large plate = 450 g"
+biryani_chicken_restaurant,Chicken biryani (restaurant),hotel wali chicken biryani,چکن بریانی (ہوٹل),rice_dishes,"serving spoon = 60 g, small plate = 250 g, medium plate = 350 g, large plate = 500 g"
+pulao_chicken,Chicken pulao,chicken pulao,چکن پلاؤ,rice_dishes,"serving spoon = 60 g, small plate = 200 g, medium plate = 300 g, large plate = 450 g"
+rice_fried,Egg fried rice,fried rice,فرائیڈ رائس,rice_dishes,"serving spoon = 60 g, small plate = 200 g, medium plate = 300 g"
+pulao_kabuli,Kabuli pulao,kabuli pulao,کابلی پلاؤ,rice_dishes,"serving spoon = 60 g, small plate = 200 g, medium plate = 300 g"
+khichdi,Khichdi (rice and moong),khichri,کھچڑی,rice_dishes,"serving spoon = 60 g, katori (bowl about 150 ml) = 150 g, small plate = 200 g"
+pulao_matar,Matar pulao (peas),matar pulao,مٹر پلاؤ,rice_dishes,"serving spoon = 50 g, small plate = 150 g, medium plate = 250 g"
+rice_plain,Plain white rice (boiled),sada chawal,سادہ چاول,rice_dishes,"serving spoon = 50 g, katori (bowl about 150 ml) = 120 g, small plate = 150 g, medium plate = 250 g, large plate = 350 g"
+generic_rice,"Rice dish, unknown",koi chawal,چاول (نامعلوم),rice_dishes,"serving spoon = 60 g, medium plate = 300 g"
+tahari,Tahari (spiced rice with potato),tahari,تہاری,rice_dishes,"serving spoon = 60 g, small plate = 200 g, medium plate = 300 g"
+almonds,Almonds,badam,بادام,snacks,"piece = 1.2 g, small bowl = 30 g"
+chana_roasted,Bhuna chana (roasted chickpeas),bhunay chanay,بھنے چنے,snacks,small bowl = 30 g
+bhutta,Bhutta (corn on the cob),bhutta,بھٹہ,snacks,piece = 100 g
+bun_kebab,Bun kebab,bun kabab,بن کباب,snacks,piece = 150 g
+burger,Burger (chicken or beef),burger,برگر,snacks,piece = 200 g
+papri_chaat,"Chaat (papri, dahi, chutney)",chaat,چاٹ,snacks,"katori (bowl about 150 ml) = 150 g, small plate = 200 g"
+chana_chaat,Chana chaat,chana chaat,چنا چاٹ,snacks,"katori (bowl about 150 ml) = 150 g, small plate = 200 g"
+dahi_bhalla,Dahi bhalla,dahi baray,دہی بھلے,snacks,"piece = 60 g, katori (bowl about 150 ml) = 150 g"
+french_fries,French fries,fries,فرنچ فرائز,snacks,"small bowl = 70 g, small plate = 100 g"
+generic_snack,"Fried snack, unknown",koi snack,اسنیک (نامعلوم),snacks,piece = 50 g
+fruit_chaat,Fruit chaat,fruit chaat,فروٹ چاٹ,snacks,"small bowl = 100 g, katori (bowl about 150 ml) = 150 g"
+gol_gappay,Gol gappay (pani puri),gol gappay,گول گپے,snacks,"piece = 15 g, small plate = 120 g"
+nimko,Nimko (mixed namkeen),nimko,نمکو,snacks,small bowl = 40 g
+pakora,Pakora,pakoray,پکوڑے,snacks,"piece = 20 g, small plate = 100 g"
+paratha_roll,Paratha roll,roll paratha,پراٹھا رول,snacks,piece = 200 g
+peanuts,Peanuts,moong phali,مونگ پھلی,snacks,small bowl = 30 g
+pizza,Pizza,pizza,پیزا,snacks,slice = 110 g
+popcorn,Popcorn (salted),popcorn,پاپ کارن,snacks,small bowl = 20 g
+potato_crisps,Potato crisps (packet),chips,چپس,snacks,small bowl = 30 g
+samosa_keema,Samosa (keema),qeema samosa,قیمہ سموسہ,snacks,piece = 60 g
+samosa_aloo,Samosa (potato),aloo samosa,آلو سموسہ,snacks,piece = 60 g
+shawarma,Shawarma,shawarma,شوارمہ,snacks,piece = 220 g
+spring_roll,Spring roll,spring roll,سپرنگ رول,snacks,piece = 50 g
+barfi,Barfi,barfi,برفی,sweets,piece = 25 g
+cake,Cake (plain),cake,کیک,sweets,"slice = 60 g, piece = 60 g"
+chocolate,Chocolate (milk),chocolate,چاکلیٹ,sweets,piece = 10 g
+custard,Custard or trifle,custard,کسٹرڈ,sweets,small bowl = 150 g
+firni,Firni,phirni,فرنی,sweets,small bowl = 120 g
+halwa_gajar,Gajar halwa (carrot),gajar ka halwa,گاجر کا حلوہ,sweets,"tablespoon = 20 g, small bowl = 100 g"
+gulab_jamun,Gulab jamun,gulab jamun,گلاب جامن,sweets,piece = 40 g
+gur,Gur (jaggery),gur,گڑ,sweets,"teaspoon = 5 g, piece = 10 g"
+honey,Honey,shehad,شہد,sweets,"teaspoon = 7 g, tablespoon = 21 g"
+ice_cream,Ice cream,ice cream,آئس کریم,sweets,"small bowl = 70 g, piece = 70 g"
+jalebi,Jalebi,jalebi,جلیبی,sweets,piece = 25 g
+jam,Jam,jam,جام,sweets,"teaspoon = 7 g, tablespoon = 20 g"
+kheer,Kheer (rice pudding),kheer,کھیر,sweets,"small bowl = 150 g, katori (bowl about 150 ml) = 150 g"
+kulfi,Kulfi,kulfi,کلفی,sweets,piece = 70 g
+ladoo,Ladoo,laddu,لڈو,sweets,piece = 35 g
+mithai_mixed,Mithai (mixed sweets),mithai,مٹھائی,sweets,piece = 30 g
+rasmalai,Rasmalai,rasmalai,رس ملائی,sweets,piece = 60 g
+shahi_tukray,Shahi tukray,shahi tukray,شاہی ٹکڑے,sweets,piece = 80 g
+sheer_khurma,Sheer khurma,sheer khurma,شیر خرمہ,sweets,small bowl = 150 g
+sohan_halwa,Sohan halwa,sohan halwa,سوہن حلوہ,sweets,piece = 30 g
+sugar,Sugar,cheeni,چینی,sweets,"teaspoon = 5 g, tablespoon = 12 g"
+halwa_suji,Suji halwa,suji ka halwa,سوجی کا حلوہ,sweets,"tablespoon = 20 g, small bowl = 80 g"
+biscuits_sweet,Sweet biscuits,biscuit,بسکٹ,sweets,piece = 8 g
+generic_sweet,"Sweet or mithai, unknown",koi mithai,میٹھا (نامعلوم),sweets,piece = 40 g
+zarda,Zarda (sweet rice),zarda,زردہ,sweets,"serving spoon = 60 g, small bowl = 100 g, small plate = 150 g"
+aloo_bhujia,Aloo bhujia (dry potato sabzi),aloo ki bhujia,آلو کی بھجیا,vegetables,"serving spoon = 60 g, katori (bowl about 150 ml) = 150 g"
+aloo_gobi,Aloo gobi (potato and cauliflower),aloo gobhi,آلو گوبھی,vegetables,"serving spoon = 60 g, katori (bowl about 150 ml) = 150 g"
+aloo_matar,Aloo matar (potato and peas),aloo matar,آلو مٹر,vegetables,"serving spoon = 60 g, katori (bowl about 150 ml) = 150 g"
+arvi,Arvi (taro),arvi,اروی,vegetables,"serving spoon = 60 g, katori (bowl about 150 ml) = 150 g"
+baingan_bharta,Baingan bharta (aubergine),baingan ka bharta,بینگن کا بھرتہ,vegetables,"serving spoon = 60 g, katori (bowl about 150 ml) = 150 g"
+band_gobi,Band gobi (cabbage),band gobhi,بند گوبھی,vegetables,"serving spoon = 60 g, katori (bowl about 150 ml) = 150 g"
+bhindi,Bhindi (okra),bhindi,بھنڈی,vegetables,"serving spoon = 60 g, katori (bowl about 150 ml) = 150 g"
+gobi,Gobi (cauliflower),gobhi,گوبھی,vegetables,"serving spoon = 60 g, katori (bowl about 150 ml) = 150 g"
+kadhi_pakora,Kadhi pakora,karhi pakora,کڑھی پکوڑا,vegetables,"serving spoon = 60 g, katori (bowl about 150 ml) = 150 g"
+karela,Karela (bitter gourd),karela,کریلے,vegetables,"serving spoon = 60 g, katori (bowl about 150 ml) = 150 g"
+lauki,Lauki (bottle gourd),kaddu,لوکی,vegetables,"serving spoon = 60 g, katori (bowl about 150 ml) = 150 g"
+matar_paneer,Matar paneer,matar paneer,مٹر پنیر,vegetables,"serving spoon = 60 g, katori (bowl about 150 ml) = 150 g"
+mixed_sabzi,Mixed vegetables (sabzi),mix sabzi,مکس سبزی,vegetables,"serving spoon = 60 g, katori (bowl about 150 ml) = 150 g"
+palak,Palak (spinach),palak,پالک,vegetables,"serving spoon = 60 g, katori (bowl about 150 ml) = 150 g"
+raita,Raita,raita,رائتہ,vegetables,"tablespoon = 20 g, small bowl = 100 g, katori (bowl about 150 ml) = 150 g"
+salad,Salad (kachumber),salad,سلاد,vegetables,"katori (bowl about 150 ml) = 80 g, small plate = 100 g"
+saag,Sarson ka saag,saag,ساگ,vegetables,"serving spoon = 60 g, katori (bowl about 150 ml) = 150 g"
+shaljam,Shaljam (turnip),shaljam,شلجم,vegetables,"serving spoon = 60 g, katori (bowl about 150 ml) = 150 g"
+shimla_mirch,Shimla mirch (capsicum),shimla mirch,شملہ مرچ,vegetables,"serving spoon = 60 g, katori (bowl about 150 ml) = 150 g"
+tinday,Tinday (round gourd),tinday,ٹینڈے,vegetables,"serving spoon = 60 g, katori (bowl about 150 ml) = 150 g"
+generic_vegetable,"Vegetable sabzi, unknown",koi sabzi,سبزی (نامعلوم),vegetables,katori (bowl about 150 ml) = 150 g

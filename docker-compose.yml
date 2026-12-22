@@ -20,6 +20,7 @@ services:
       retries: 10
 
   api:
+    image: desiplate-api  # a fixed name, whatever the folder is called (the benchmark reuses it)
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -49,6 +50,7 @@ services:
       PURGE_INTERVAL_HOURS: ${PURGE_INTERVAL_HOURS:-6}
       ADMIN_USERS: ${ADMIN_USERS:-}
       FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
+      SIGNUP_ALLOWLIST: ${SIGNUP_ALLOWLIST:-}
     volumes:
       - images:/srv/var/images
     ports:
@@ -56,6 +58,25 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+  # The M8 accuracy benchmark: docker compose --profile tools run --rm benchmark [--check]
+  benchmark:
+    profiles: ["tools"]
+    image: desiplate-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: postgresql+psycopg://desiplate:${POSTGRES_PASSWORD:-desiplate}@db:5432/desiplate
+      JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-secret-change-before-deploying}
+      VISION_PROVIDER: ${VISION_PROVIDER:-fake}
+      VISION_MODEL: ${VISION_MODEL:-claude-sonnet-5-5}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      IMAGE_ENCRYPTION_KEY: ${IMAGE_ENCRYPTION_KEY:-ZGV2LW9ubHktaW1hZ2Uta2V5LW5vdC1mb3ItdXNlISE=}
+    volumes:
+      - ./benchmark:/srv/benchmark
+    entrypoint: ["python", "-m", "scripts.benchmark", "/srv/benchmark"]
 
   tests:
     profiles: ["test"]

@@ -1,0 +1,18 @@
+# The reference person the dietitian judges every benchmark meal for (DECISIONS D8.2).
+# Default: section 12's first test case. The clinician may change it before the run (Q19).
+age: 40
+sex: male                 # male or female
+height_cm: 175
+weight_kg: 80
+activity_level: moderate  # sedentary, light, moderate or active
+diabetes_type: type2      # type1, type2, prediabetes, gestational or other
+goal: maintain            # lose, maintain or gain
+uses_insulin: false
+
+# Section 12's proposed targets, as shares (0.85 = 85%). Change only with the clinician.
+targets:
+  food_identified: 0.85    # at least
+  median_kcal_error: 0.20  # at most
+  p90_kcal_error: 0.40     # at most
+  verdict_agrees: 0.85     # at least
+  red_shown_green: 0.02    # under

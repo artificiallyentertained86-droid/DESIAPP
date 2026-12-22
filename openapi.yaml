@@ -658,6 +658,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /v1/reports:
+    post:
+      tags:
+      - reports
+      summary: Report Wrong Result
+      description: '''Wrong result'': share this meal (and its photo) with the review
+        team. Needs consent.'
+      operationId: report_wrong_result_v1_reports_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportIn'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
 components:
   schemas:
     Body_create_scan_v1_scans_post:
@@ -1913,6 +1942,77 @@ components:
       required:
       - refresh_token
       title: RefreshIn
+    ReportIn:
+      properties:
+        scan_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Scan Id
+          description: The scan, when the meal had a photo
+        meal_type:
+          type: string
+          enum:
+          - breakfast
+          - lunch
+          - dinner
+          - snack
+          - suhoor
+          - iftar
+          - night_snack
+          title: Meal Type
+        items:
+          items:
+            $ref: '#/components/schemas/ConfirmItemIn'
+          type: array
+          maxItems: 20
+          minItems: 1
+          title: Items
+          description: The items as they were on screen
+        reason:
+          type: string
+          enum:
+          - wrong_food
+          - wrong_amount
+          - wrong_verdict
+          - other
+          title: Reason
+        comment:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Comment
+        consent:
+          type: boolean
+          const: true
+          title: Consent
+          description: The user agreed to share the photo and meal with the review
+            team
+      type: object
+      required:
+      - meal_type
+      - items
+      - reason
+      - consent
+      title: ReportIn
+      description: A 'wrong result' report (D8.11). The server recomputes everything
+        it stores.
+    ReportOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        status:
+          type: string
+          title: Status
+      type: object
+      required:
+      - id
+      - status
+      title: ReportOut
     ScanItemOut:
       properties:
         id:

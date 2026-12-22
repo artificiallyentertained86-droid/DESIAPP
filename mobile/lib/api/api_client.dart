@@ -292,6 +292,25 @@ class ApiClient {
     return FoodList(header == null ? body['version'] as String? : header.replaceAll('"', ''), body);
   }
 
+  /// "Wrong result" (D8.11): the server recomputes what was shown and stores it for review.
+  Future<void> reportResult({
+    String? scanId,
+    required String mealType,
+    required List<ItemInput> items,
+    required String reason,
+    String? comment,
+  }) async =>
+      _json(
+          await _send('POST', '/reports', body: {
+            if (scanId != null) 'scan_id': scanId,
+            'meal_type': mealType,
+            'items': items.map((i) => i.toJson()).toList(),
+            'reason': reason,
+            if (comment != null) 'comment': comment,
+            'consent': true, // the sheet's button only works once the box is ticked
+          }),
+          ok: {201});
+
   // ------------------------------------------------------------------ scans
 
   /// Upload a photo. The scan may come back `pending` (202): poll with [getScan].
