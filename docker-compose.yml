@@ -37,6 +37,7 @@ services:
       SMTP_FROM: ${SMTP_FROM:-}
       VISION_PROVIDER: ${VISION_PROVIDER:-fake}
       VISION_MODEL: ${VISION_MODEL:-}
+      VISION_EFFORT: ${VISION_EFFORT:-low}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       # M7: encrypted photos, retention, admin page, proxy (see README, Security and deployment)
       IMAGE_ENCRYPTION_KEY: ${IMAGE_ENCRYPTION_KEY:-ZGV2LW9ubHktaW1hZ2Uta2V5LW5vdC1mb3ItdXNlISE=}
@@ -72,6 +73,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-secret-change-before-deploying}
       VISION_PROVIDER: ${VISION_PROVIDER:-fake}
       VISION_MODEL: ${VISION_MODEL:-claude-sonnet-5-5}
+      VISION_EFFORT: ${VISION_EFFORT:-low}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       IMAGE_ENCRYPTION_KEY: ${IMAGE_ENCRYPTION_KEY:-ZGV2LW9ubHktaW1hZ2Uta2V5LW5vdC1mb3ItdXNlISE=}
     volumes:

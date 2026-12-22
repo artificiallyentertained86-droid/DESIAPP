@@ -25,12 +25,13 @@ This file records choices made where the build spec is silent, plus open questio
 | D8.15 | An optional invite list (`SIGNUP_ALLOWLIST`: emails or `@clinic-domain.pk`, comma-separated) limits who can create an account. Existing accounts always sign in. Empty means open | A closed pilot of 20 to 30 people from named clinics |
 | D8.16 | Pilot hosting: `docker-compose.prod.yml` adds Caddy (automatic HTTPS) in front of the API, keeps the database private, and reads secrets from `.env`. The pilot app is a release APK built with the server's https address and shared directly with the pilot users (no Play Store yet) | Section 11 HTTPS; the quickest safe way to reach 20 to 30 phones |
 | D8.17 | `tool/patch_android.dart` also removes the sample `test/widget_test.dart` that `flutter create` adds, because it refers to a class our app does not have | Found during the phone test |
+| D8.18 | The Claude call asks for JSON output that follows `schemas/vision_response.json` (`output_config.format`), not a forced tool: Claude Sonnet 5.5 refuses forced tool use with a 400 error, found in the first real scan. The schema sent to the model drops keywords it does not accept (minimum, maximum, maxItems, lengths) and asks for every field, using null where one does not apply; a choice that may be empty is sent as "one of these words, or null" (anyOf), because the API refuses an enum beside a type list (found on the second real scan); the backend still checks every answer against the full schema. Effort is `VISION_EFFORT` (default low) and max_tokens is 8000, since the model thinks before answering | Anthropic docs: forced tool use is not supported on Sonnet 5.5; structured JSON output is the supported way to get a fixed JSON shape |
 
 ### Open questions
 
 | # | Question | Needed by |
 | --- | --- | --- |
-| Q19 | Does the clinician accept the five targets in section 12 and the reference profile in `benchmark/profile.yaml`? | Before the benchmark run |
+| Q19 | Does the clinician accept the five targets in section 12 and the reference profile in `benchmark/profile.yaml`? | **Answered 2026-12-22: accepted as written.** |
 | Q20 | Which server will host the pilot (a VPS in Pakistan or nearby, for example), and which domain name? | Before the pilot |
 | Q21 | Which clinic(s) and how are pilot users invited (email list for `SIGNUP_ALLOWLIST`)? | Before the pilot |
 | Q22 | Budget for the vision model: about 100 benchmark photos plus pilot use (roughly 25 people × 3 scans a day × 28 days ≈ 2,100 scans) | Before the benchmark run |
@@ -125,10 +126,10 @@ This file records choices made where the build spec is silent, plus open questio
 | # | Decision | Why |
 | --- | --- | --- |
 | D4.1 | `VISION_PROVIDER` picks the model: `fake` (default in development: a fixed plausible answer, no key needed) or `anthropic` (Claude, with `VISION_MODEL` and `ANTHROPIC_API_KEY`). Production refuses `fake` | `docker compose up` works without a key; production can never ship the fake |
-| D4.2 | The Claude call forces a tool (`report_foods`) whose input schema is `schemas/vision_response.json`, so the answer arrives as JSON. The backend still validates it against the same file, retries once, then sets `needs_manual_entry` | Section 6 steps 1 and 8; a forced tool is the most reliable way to get JSON |
+| D4.2 | *(Replaced by D8.18.)* The Claude call forces a tool (`report_foods`) whose input schema is `schemas/vision_response.json`, so the answer arrives as JSON. The backend still validates it against the same file, retries once, then sets `needs_manual_entry` | Section 6 steps 1 and 8; a forced tool is the most reliable way to get JSON |
 | D4.3 | The food list sent to the model (code, English and Roman Urdu names, units) goes in a cached part of the system prompt | It is about 200 lines and the same for every scan; caching cuts cost and time |
 | D4.4 | One field is added to the section 6 schema: `category`, the model's guess for an `unknown` food. The fallback row of that category is used (section 6, step 5). Without a guess, `generic_curry` is used, and the item is flagged | An unknown food needs a category to pick its fallback |
-| D4.5 | Rule 8 of the prompt reads "Reply only by calling the report_foods tool", instead of "Reply with JSON only" | Same intent, fits the forced tool |
+| D4.5 | *(Replaced by D8.18: rule 8 now says "Reply with JSON only".)* Rule 8 of the prompt reads "Reply only by calling the report_foods tool", instead of "Reply with JSON only" | Same intent, fits the forced tool |
 | D4.6 | Photos are checked (JPEG, PNG or WebP, at most 10 MB, at most 40 million pixels), turned upright, shrunk to 1024 px on the long side, and saved as JPEG at quality 80 **with all metadata removed** (including GPS location) | Section 8 (1024 px); section 11 (no precise location) |
 | D4.7 | Photos are stored on local disk (`IMAGE_DIR`) behind an `ImageStore` interface. The private S3-compatible store and the 30-day deletion come in M7 | Spec puts retention and hardening in M7 |
 | D4.8 | `POST /v1/scans` waits up to 12 seconds (`SCAN_SYNC_WAIT_SECONDS`) for the model. If it is not done, it answers `202` with the scan id; the analysis continues in the background and the app polls `GET /v1/scans/{id}` | Section 8: answer within 15 seconds |

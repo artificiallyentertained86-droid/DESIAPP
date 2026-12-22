@@ -182,6 +182,7 @@ All settings come from environment variables or a `.env` file at the repository 
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | M2 | Email server for sign-in codes when `OTP_DELIVERY=smtp` |
 | `VISION_PROVIDER` | M4 | `fake` (same answer for every photo; development only) or `anthropic`. Production refuses `fake` |
 | `VISION_MODEL`, `ANTHROPIC_API_KEY` | M4 | Claude model name (for example `claude-sonnet-5-5`; check docs.claude.com) and API key. Backend only, never in the app |
+| `VISION_EFFORT` | M8 | How hard the model thinks before naming the foods: `low` (default, quick and cheap), `medium` or `high` |
 | `SCAN_SYNC_WAIT_SECONDS` | M4 | How long an upload waits for the model before answering `202` (default 12) |
 | `SCANS_PER_DAY` | M4 | Scans allowed per user per day (default 30) |
 | `IMAGE_DIR` | M4 | Folder for meal photos (default `var/images`; `/srv/var/images` in Docker) |
