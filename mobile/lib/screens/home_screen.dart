@@ -145,9 +145,11 @@ class _HomeScreenState extends State<HomeScreen> {
     final day = _day;
     final weekly = state.caloriePeriod == 'week';
     final hasTargets = day?.kcalTarget != null && me.eligible;
-    final weekOk = _week != null && _week!.length == 7 && day != null;
-    final plan = hasTargets && weekly && weekOk
-        ? WeekPlan.from(dailyTarget: day!.kcalTarget!, week: _week!, today: day.date)
+    final loadedWeek = _week;
+    final week = loadedWeek != null && loadedWeek.length == 7 ? loadedWeek : null;
+    final weekDay = week != null ? day : null;
+    final plan = weekDay != null && week != null && hasTargets && weekly
+        ? WeekPlan.from(dailyTarget: weekDay.kcalTarget!, week: week, today: weekDay.date)
         : null;
 
     return Scaffold(
@@ -202,11 +204,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 _TodaysMeals(day: day),
               ],
               const QueuedMeals(),
-              if (hasTargets && weekOk) ...[
+              if (hasTargets && weekDay != null && week != null) ...[
                 const SizedBox(height: 14),
                 _WeekCard(
-                  day: day!,
-                  week: _week!,
+                  day: weekDay,
+                  week: week,
                   plan: plan,
                   onOpenProgress: widget.onOpenProgress,
                 ),
