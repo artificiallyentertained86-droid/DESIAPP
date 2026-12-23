@@ -1,16 +1,17 @@
 {
   "user": {
-    "id": "34fc592c-4460-48fd-bb13-4524053d9813",
-    "email": "user-191014ec@example.com",
+    "id": "37ba94af-613b-474d-84f5-8d6e0bed88c1",
+    "email": "user-a5bdc662@example.com",
     "phone": null,
     "language": "en",
-    "consent_at": "2026-12-18T15:32:40.097725Z"
+    "consent_at": "2026-12-23T12:06:13.823445Z"
   },
   "settings": {
     "ramadan_mode": false,
     "is_ramadan": false,
     "ramadan_prompt_due": false,
-    "hijri_date": "1448-07-09"
+    "hijri_date": "1448-07-14",
+    "calorie_period": "day"
   },
   "profile": {
     "birth_year": 1986,

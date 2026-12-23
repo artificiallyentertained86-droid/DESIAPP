@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../api/models.dart';
 import '../app.dart';
 import '../strings.dart';
+import '../theme.dart';
+import '../widgets/charts.dart';
 import '../widgets/report_sheet.dart';
 import '../widgets/verdict.dart';
 import 'messages.dart';
@@ -56,12 +58,6 @@ class _ResultScreenState extends State<ResultScreen> {
     final meal = widget.meal;
     final v = meal.verdict;
     final theme = Theme.of(context);
-    final kcal = v.kcalRange == null
-        ? '${meal.kcal} kcal'
-        : '${S.about} ${v.kcalRange![0]} – ${v.kcalRange![1]} kcal';
-    final carbs = v.carbsRange == null
-        ? '${gramsText(meal.carbs)} g'
-        : '${S.about} ${v.carbsRange![0]} – ${v.carbsRange![1]} g';
     final notes = [
       for (var i = 0; i < v.notes.length; i++)
         if (v.noteCodes[i] != 'footer') (v.noteCodes[i], v.notes[i]),
@@ -71,50 +67,69 @@ class _ResultScreenState extends State<ResultScreen> {
     return Scaffold(
       appBar: AppBar(title: Text('${S.resultTitle} · ${S.mealType(meal.mealType)}')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: [
           VerdictBadge(verdict: v),
-          const SizedBox(height: 16),
-          _Numbers(rows: [
-            (Icons.local_fire_department, kcal, meal.kcalLeft == null ? null : '${meal.kcalLeft} kcal ${S.leftToday}'),
-            (Icons.grain, '$carbs ${S.carbs.toLowerCase()}', meal.carbsLeft == null ? null : '${meal.carbsLeft} g ${S.leftToday}'),
-            (Icons.cake_outlined, '${gramsText(meal.sugar)} g ${S.sugar.toLowerCase()}', null),
-          ]),
-          const SizedBox(height: 8),
           for (final reason in v.reasons)
             ListTile(
               leading: Icon(verdictIcon(v.code), color: verdictColor(v.code)),
               title: Text(reason, key: const Key('reason')),
               contentPadding: EdgeInsets.zero,
             ),
-          if (v.swap != null)
-            Card(
+          const SizedBox(height: 8),
+          _TotalCalories(meal: meal),
+          const SizedBox(height: 14),
+          _Macros(meal: meal),
+          const SizedBox(height: 14),
+          _FoodTable(meal: meal),
+          if (v.swap != null) ...[
+            const SizedBox(height: 14),
+            Panel(
               key: const Key('swap'),
-              color: theme.colorScheme.primaryContainer,
-              child: ListTile(
-                leading: const Icon(Icons.swap_horiz),
-                title: Text(S.tryThis),
-                subtitle: Text(v.swap!),
+              color: Palette.greenSoft,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.swap_horiz, color: Palette.green),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(S.tryThis, style: const TextStyle(fontWeight: FontWeight.w700, color: Palette.green)),
+                        const SizedBox(height: 4),
+                        Text(v.swap!, style: const TextStyle(height: 1.4)),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
+          ],
           for (final (code, text) in notes)
-            Card(
-              key: Key('note-$code'),
-              color: code == 'hypo_help'
-                  ? theme.colorScheme.errorContainer
-                  : theme.colorScheme.surfaceContainerHigh,
-              child: ListTile(
-                leading: Icon(code == 'hypo_help' ? Icons.health_and_safety : Icons.info_outline),
-                title: Text(text),
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Panel(
+                key: Key('note-$code'),
+                color: code == 'hypo_help' ? theme.colorScheme.errorContainer : const Color(0xFFECE7DC),
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(code == 'hypo_help' ? Icons.health_and_safety : Icons.info_outline),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(text, style: const TextStyle(height: 1.4))),
+                  ],
+                ),
               ),
             ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           SizedBox(
-            height: 56,
+            height: 58,
             child: FilledButton.icon(
               key: const Key('save'),
               icon: const Icon(Icons.bookmark_add_outlined),
-              label: Text(S.saveToDiary, style: TextStyle(fontSize: 18)),
+              label: Text(S.saveToDiary, style: const TextStyle(fontSize: 18)),
               onPressed: _busy ? null : _save,
             ),
           ),
@@ -144,23 +159,207 @@ class _ResultScreenState extends State<ResultScreen> {
   }
 }
 
-class _Numbers extends StatelessWidget {
-  const _Numbers({required this.rows});
+/// Total calories, against the meal's budget, and what is left of the day.
+class _TotalCalories extends StatelessWidget {
+  const _TotalCalories({required this.meal});
 
-  final List<(IconData, String, String?)> rows;
+  final Meal meal;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
+    final range = meal.verdict.kcalRange;
+    final budget = meal.budgetKcal;
+    return Panel(
+      key: const Key('total-kcal'),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final (icon, main, left) in rows)
-            ListTile(
-              leading: Icon(icon),
-              title: Text(main, style: theme.textTheme.titleMedium),
-              subtitle: left == null ? null : Text(left),
+          Text(S.totalCalories, style: const TextStyle(fontWeight: FontWeight.w700, color: Palette.muted)),
+          const SizedBox(height: 6),
+          if (range != null)
+            Text('${S.about} ${range[0]} – ${range[1]} kcal',
+                style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Palette.green))
+          else
+            Text.rich(TextSpan(children: [
+              TextSpan(
+                  text: '${meal.kcal}',
+                  style: const TextStyle(fontSize: 44, fontWeight: FontWeight.w800, color: Palette.green, height: 1)),
+              const TextSpan(text: ' kcal', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            ])),
+          if (budget != null && budget > 0) ...[
+            const SizedBox(height: 8),
+            Text(S.fill(S.ofMealBudget, {'n': budget, 'meal': S.mealType(meal.mealType).toLowerCase()}),
+                style: const TextStyle(fontSize: 14, color: Palette.muted)),
+            const SizedBox(height: 8),
+            ThinBar(value: meal.kcal / budget, color: Palette.green, track: Palette.greenSoft, height: 10),
+          ],
+          if (meal.kcalLeft != null || meal.carbsLeft != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              '${[
+                if (meal.kcalLeft != null) '${meal.kcalLeft} kcal',
+                if (meal.carbsLeft != null) '${meal.carbsLeft} g ${S.carbs.toLowerCase()}',
+              ].join(' · ')} ${S.leftToday}',
+              style: const TextStyle(fontSize: 14, color: Palette.muted),
             ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Carbs, protein and fat in grams and as shares of the calories; then sugar, fibre, sodium.
+class _Macros extends StatelessWidget {
+  const _Macros({required this.meal});
+
+  final Meal meal;
+
+  @override
+  Widget build(BuildContext context) {
+    final shares = calorieShares(meal.carbs, meal.protein, meal.fat);
+    final carbsRange = meal.verdict.carbsRange;
+    Widget part(String name, String grams, int share, Color color) => Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Palette.muted)),
+                ),
+              ]),
+              const SizedBox(height: 2),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(grams, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+              ),
+              Text(S.fill(S.shareOfCalories, {'n': share}), style: const TextStyle(fontSize: 12, color: Palette.muted)),
+            ],
+          ),
+        );
+    return Panel(
+      key: const Key('macros'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(S.carbsProteinFat, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 12),
+          MacroBar(carbs: meal.carbs, protein: meal.protein, fat: meal.fat),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              part(
+                S.carbs,
+                carbsRange == null ? '${gramsText(meal.carbs)} g' : '${S.about} ${carbsRange[0]} – ${carbsRange[1]} g',
+                shares.carbs,
+                Palette.carbs,
+              ),
+              const SizedBox(width: 8),
+              part(S.protein, '${gramsText(meal.protein)} g', shares.protein, Palette.protein),
+              const SizedBox(width: 8),
+              part(S.fat, '${gramsText(meal.fat)} g', shares.fat, Palette.fat),
+            ],
+          ),
+          const Divider(height: 24),
+          Wrap(
+            spacing: 16,
+            runSpacing: 4,
+            children: [
+              Text('${S.sugar} ${gramsText(meal.sugar)} g'),
+              Text('${S.fibre} ${gramsText(meal.fiber)} g'),
+              Text('${S.sodium} ${meal.sodium} mg'),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Each food with its serving, calories, carbs, protein and fat, and the total.
+class _FoodTable extends StatelessWidget {
+  const _FoodTable({required this.meal});
+
+  final Meal meal;
+
+  @override
+  Widget build(BuildContext context) {
+    const head = TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Palette.muted);
+    const bold = TextStyle(fontSize: 14, fontWeight: FontWeight.w800);
+    TableRow row(List<Widget> cells, {bool line = true}) => TableRow(
+          decoration: line ? const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFECE7DC)))) : null,
+          children: [
+            for (final (i, cell) in cells.indexed)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
+                child: Align(alignment: i == 0 ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd, child: cell),
+              ),
+          ],
+        );
+    String g(double value) => '${value.round()} g';
+    final anyMine = meal.items.any((i) => i.isMine);
+    return Panel(
+      key: const Key('food-table'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(S.foodByFood, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Table(
+            columnWidths: const {
+              0: FlexColumnWidth(3.2),
+              1: FlexColumnWidth(1.3),
+              2: FlexColumnWidth(1.3),
+              3: FlexColumnWidth(1.4),
+              4: FlexColumnWidth(1.2),
+            },
+            defaultVerticalAlignment: TableCellVerticalAlignment.top,
+            children: [
+              row([
+                Text(S.food, style: head),
+                const Text('kcal', style: head),
+                Text(S.carbs, style: head),
+                Text(S.protein, style: head),
+                Text(S.fat, style: head),
+              ]),
+              for (final item in meal.items)
+                row([
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(item.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                      Text(
+                        item.isMine
+                            ? '${gramsText(item.grams)} g · ${S.myFoodTag}'
+                            : item.verified
+                                ? '${gramsText(item.grams)} g'
+                                : '${gramsText(item.grams)} g · ${S.estimated}',
+                        style: TextStyle(
+                            fontSize: 12, color: item.isMine ? Palette.amberInk : Palette.muted),
+                      ),
+                    ],
+                  ),
+                  Text('${item.kcal}'),
+                  Text(g(item.carbs)),
+                  Text(g(item.protein)),
+                  Text(g(item.fat)),
+                ]),
+              row([
+                Text(S.total, style: bold),
+                Text('${meal.kcal}', style: bold),
+                Text(g(meal.carbs), style: bold),
+                Text(g(meal.protein), style: bold),
+                Text(g(meal.fat), style: bold),
+              ], line: false),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(anyMine ? '${S.valuesNote} ${S.myValuesNote}' : S.valuesNote,
+              style: const TextStyle(fontSize: 13, color: Palette.muted, height: 1.4)),
         ],
       ),
     );

@@ -29,7 +29,8 @@
           "grams": 40.0,
           "is_default": true
         }
-      ]
+      ],
+      "is_mine": false
     },
     {
       "code": "roti_ghee",
@@ -58,7 +59,8 @@
           "grams": 45.0,
           "is_default": true
         }
-      ]
+      ],
+      "is_mine": false
     }
   ]
 }

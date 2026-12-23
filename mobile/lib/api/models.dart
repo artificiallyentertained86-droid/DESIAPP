@@ -38,6 +38,11 @@ class Food {
     required this.kcalPer100,
     required this.carbsPer100,
     required this.portions,
+    this.sugarPer100 = 0,
+    this.proteinPer100 = 0,
+    this.fatPer100 = 0,
+    this.fiberPer100 = 0,
+    this.isMine = false,
   });
 
   final String code;
@@ -49,6 +54,13 @@ class Food {
   final double kcalPer100;
   final double carbsPer100;
   final List<Portion> portions;
+  final double sugarPer100;
+  final double proteinPer100;
+  final double fatPer100;
+  final double fiberPer100;
+
+  /// One of "My foods": the user typed it in with their own values (D9.1).
+  final bool isMine;
 
   Portion get defaultPortion => portions.firstWhere((p) => p.isDefault, orElse: () => portions.first);
 
@@ -64,6 +76,11 @@ class Food {
       kcalPer100: _d(per100['kcal']),
       carbsPer100: _d(per100['carbs_g']),
       portions: _list(j['portions']).map(Portion.fromJson).toList(),
+      sugarPer100: _d(per100['sugar_g'] ?? 0),
+      proteinPer100: _d(per100['protein_g'] ?? 0),
+      fatPer100: _d(per100['fat_g'] ?? 0),
+      fiberPer100: _d(per100['fiber_g'] ?? 0),
+      isMine: j['is_mine'] as bool? ?? false,
     );
   }
 }
@@ -160,11 +177,17 @@ class Settings {
     required this.ramadanMode,
     required this.isRamadan,
     required this.ramadanPromptDue,
+    this.caloriePeriod = 'day',
   });
 
   final bool ramadanMode;
   final bool isRamadan;
   final bool ramadanPromptDue; // offer Ramadan mode once this year
+
+  /// The dashboard counts calories per "day" or per "week", Monday to Sunday (D9.4).
+  final String caloriePeriod;
+
+  bool get weekly => caloriePeriod == 'week';
 
   static const off = Settings(ramadanMode: false, isRamadan: false, ramadanPromptDue: false);
 
@@ -172,6 +195,22 @@ class Settings {
         ramadanMode: j['ramadan_mode'] as bool,
         isRamadan: j['is_ramadan'] as bool,
         ramadanPromptDue: j['ramadan_prompt_due'] as bool,
+        caloriePeriod: j['calorie_period'] as String? ?? 'day',
+      );
+}
+
+/// A meal's share of the day's targets (from /me).
+class MealBudget {
+  const MealBudget({required this.mealType, required this.kcal, required this.carbs});
+
+  final String mealType;
+  final int kcal;
+  final int carbs;
+
+  factory MealBudget.fromJson(Map<String, dynamic> j) => MealBudget(
+        mealType: j['meal_type'] as String,
+        kcal: _i(j['kcal']),
+        carbs: _i(j['carbs_g']),
       );
 }
 
@@ -185,6 +224,7 @@ class Me {
     required this.eligibilityMessage,
     required this.targets,
     required this.warnings,
+    this.mealBudgets = const [],
   });
 
   final UserInfo user;
@@ -195,8 +235,12 @@ class Me {
   final String? eligibilityMessage;
   final Targets? targets;
   final List<String> warnings;
+  final List<MealBudget> mealBudgets;
 
   bool get hasProfile => profile != null;
+
+  MealBudget? budgetFor(String mealType) =>
+      mealBudgets.where((b) => b.mealType == mealType).firstOrNull;
 
   /// Meal slots for the camera and manual entry.
   List<String> get mealTypes => settings.ramadanMode
@@ -216,6 +260,7 @@ class Me {
       eligibilityMessage: eligibility['message'] as String?,
       targets: j['targets'] == null ? null : Targets.fromJson(j['targets'] as Map<String, dynamic>),
       warnings: _list(j['warnings']).map((w) => w['message'] as String).toList(),
+      mealBudgets: _list(j['meal_budgets']).map(MealBudget.fromJson).toList(),
     );
   }
 }
@@ -316,18 +361,44 @@ class Verdict {
 }
 
 class MealItem {
-  const MealItem({required this.name, required this.grams, required this.kcal, required this.verified});
+  const MealItem({
+    required this.name,
+    required this.grams,
+    required this.kcal,
+    required this.verified,
+    this.category = '',
+    this.carbs = 0,
+    this.sugar = 0,
+    this.protein = 0,
+    this.fat = 0,
+    this.fiber = 0,
+    this.isMine = false,
+  });
 
   final String name;
   final double grams;
   final int kcal;
   final bool verified;
+  final String category;
+  final double carbs;
+  final double sugar;
+  final double protein;
+  final double fat;
+  final double fiber;
+  final bool isMine; // the user's own food and values (D9.1)
 
   factory MealItem.fromJson(Map<String, dynamic> j) => MealItem(
         name: j['name'] as String,
         grams: _d(j['grams']),
         kcal: _i(j['kcal']),
         verified: j['verified'] as bool,
+        category: j['category'] as String? ?? '',
+        carbs: _d(j['carbs_g'] ?? 0),
+        sugar: _d(j['sugar_g'] ?? 0),
+        protein: _d(j['protein_g'] ?? 0),
+        fat: _d(j['fat_g'] ?? 0),
+        fiber: _d(j['fiber_g'] ?? 0),
+        isMine: j['is_mine'] as bool? ?? false,
       );
 }
 
@@ -345,6 +416,12 @@ class Meal {
     required this.kcalLeft,
     required this.carbsLeft,
     required this.hasEstimatedFoods,
+    this.protein = 0,
+    this.fat = 0,
+    this.fiber = 0,
+    this.sodium = 0,
+    this.budgetKcal,
+    this.budgetCarbs,
   });
 
   final String? id;
@@ -359,10 +436,19 @@ class Meal {
   final int? kcalLeft;
   final int? carbsLeft;
   final bool hasEstimatedFoods;
+  final double protein;
+  final double fat;
+  final double fiber;
+  final int sodium;
+
+  /// This meal's share of the day (null when the user gets no verdicts).
+  final int? budgetKcal;
+  final int? budgetCarbs;
 
   factory Meal.fromJson(Map<String, dynamic> j) {
     final totals = j['totals'] as Map<String, dynamic>;
     final day = j['day'] as Map<String, dynamic>;
+    final budget = j['budget'] as Map<String, dynamic>?;
     return Meal(
       id: j['id'] as String?,
       saved: j['saved'] as bool,
@@ -376,6 +462,12 @@ class Meal {
       kcalLeft: _iOrNull(day['kcal_left']),
       carbsLeft: _iOrNull(day['carbs_left']),
       hasEstimatedFoods: j['has_estimated_foods'] as bool,
+      protein: _d(totals['protein_g'] ?? 0),
+      fat: _d(totals['fat_g'] ?? 0),
+      fiber: _d(totals['fiber_g'] ?? 0),
+      sodium: _i(totals['sodium_mg'] ?? 0),
+      budgetKcal: budget == null ? null : _i(budget['kcal']),
+      budgetCarbs: budget == null ? null : _i(budget['carbs_g']),
     );
   }
 }

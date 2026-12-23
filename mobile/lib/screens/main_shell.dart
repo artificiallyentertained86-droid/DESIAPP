@@ -1,0 +1,163 @@
+import 'package:flutter/material.dart';
+
+import '../app.dart';
+import '../strings.dart';
+import '../theme.dart';
+import 'camera_screen.dart';
+import 'diary_screen.dart';
+import 'home_screen.dart';
+import 'profile_setup_screen.dart';
+import 'progress_screen.dart';
+import 'settings_screen.dart';
+
+/// The bottom bar (M9): Home, Diary, Scan, Progress, Me. Scan opens the camera; the others are
+/// tabs that keep their place. A tab is built the first time it is opened.
+class MainShell extends StatefulWidget {
+  const MainShell({super.key});
+
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  static const home = 0, diary = 1, progress = 2, me = 3;
+  int _tab = home;
+  final Set<int> _opened = {home};
+
+  void _go(int tab) => setState(() {
+        _tab = tab;
+        _opened.add(tab);
+      });
+
+  void _scan() {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CameraScreen()));
+  }
+
+  void _editProfile() {
+    final state = AppScope.read(context).notifier!;
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (context) => ProfileSetupScreen(
+        initial: state.me?.profile,
+        onDone: (value) {
+          state.setMe(value);
+          Navigator.of(context).pop();
+        },
+      ),
+    ));
+  }
+
+  Widget _page(int tab) {
+    if (!_opened.contains(tab)) return const SizedBox.shrink();
+    return switch (tab) {
+      home => HomeScreen(onOpenProgress: () => _go(progress)),
+      diary => const DiaryScreen(),
+      progress => const ProgressScreen(),
+      _ => SettingsScreen(onEditProfile: _editProfile),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      // Back on another tab goes to Home first, then leaves the app.
+      canPop: _tab == home,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _go(home);
+      },
+      child: Scaffold(
+        body: IndexedStack(
+          index: _tab,
+          children: [for (var t = 0; t < 4; t++) _page(t)],
+        ),
+        bottomNavigationBar: _BottomBar(tab: _tab, onTab: _go, onScan: _scan),
+      ),
+    );
+  }
+}
+
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({required this.tab, required this.onTab, required this.onScan});
+
+  final int tab;
+  final ValueChanged<int> onTab;
+  final VoidCallback onScan;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget item(String key, IconData icon, String label, int index) {
+      final selected = tab == index;
+      final color = selected ? Palette.green : const Color(0xFF5B6B62);
+      return Expanded(
+        child: Semantics(
+          selected: selected,
+          button: true,
+          child: InkWell(
+            key: Key('nav-$key'),
+            onTap: () => onTab(index),
+            child: SizedBox(
+              height: 64,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, color: color),
+                  const SizedBox(height: 4),
+                  Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Material(
+      color: Colors.white,
+      child: SafeArea(
+        top: false,
+        child: Container(
+          decoration: const BoxDecoration(border: Border(top: BorderSide(color: Palette.line))),
+          child: Row(
+            children: [
+              item('home', Icons.home_outlined, S.navHome, 0),
+              item('diary', Icons.calendar_month_outlined, S.navDiary, 1),
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  label: S.navScan,
+                  excludeSemantics: true,
+                  child: InkWell(
+                    key: const Key('nav-scan'),
+                    onTap: onScan,
+                    child: SizedBox(
+                      height: 64,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: const BoxDecoration(color: Palette.saffron, shape: BoxShape.circle),
+                            child: const Icon(Icons.photo_camera_outlined, color: Colors.white),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(S.navScan,
+                              style: const TextStyle(
+                                  fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF5B6B62))),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              item('progress', Icons.bar_chart_rounded, S.navProgress, 2),
+              item('me', Icons.person_outline, S.navMe, 3),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

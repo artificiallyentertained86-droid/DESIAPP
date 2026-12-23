@@ -26,3 +26,15 @@ flutter:
   uses-material-design: true
   assets:
     - assets/i18n/
+  # Plus Jakarta Sans (SIL Open Font License, assets/fonts/OFL.txt) for English and Roman Urdu.
+  # Urdu keeps the phone's own Naskh font (DECISIONS D6.4).
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans_400Regular.ttf
+        - asset: assets/fonts/PlusJakartaSans_600SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans_700Bold.ttf
+          weight: 700
+        - asset: assets/fonts/PlusJakartaSans_800ExtraBold.ttf
+          weight: 800

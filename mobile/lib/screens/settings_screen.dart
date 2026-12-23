@@ -4,6 +4,7 @@ import '../app.dart';
 import '../share_file.dart';
 import '../strings.dart';
 import 'messages.dart';
+import 'my_foods_screen.dart';
 
 /// Language, Ramadan mode, the full disclaimer and sign out (DECISIONS D6.13).
 class SettingsScreen extends StatefulWidget {
@@ -145,6 +146,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: Text(S.profileTitle),
             trailing: const Icon(Icons.chevron_right),
             onTap: widget.onEditProfile,
+          ),
+          ListTile(
+            key: const Key('open-my-foods'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.restaurant_menu),
+            title: Text(S.myFoods),
+            subtitle: Text(S.myFoodsHelp),
+            trailing: const Icon(Icons.chevron_right),
+            enabled: !state.offline,
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const MyFoodsScreen())),
           ),
           ExpansionTile(
             key: const Key('disclaimer'),

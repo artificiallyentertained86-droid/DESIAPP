@@ -58,6 +58,9 @@ class FoodCache {
     ];
   }
 
+  /// The food with this code, if the phone has it (for example roti, to put carbs in roti).
+  Food? byCode(String code) => _entries.where((e) => e.food.code == code).firstOrNull?.food;
+
   /// Best matches first: exact name, then names that start with the query, then a word that
   /// does, then names that contain it. Simpler than the server (no spelling-mistake matching),
   /// which is why the app asks the server first when it can.

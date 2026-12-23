@@ -20,10 +20,17 @@ class _DiaryScreenState extends State<DiaryScreen> {
   List<Meal>? _meals;
   Object? _error;
 
+  int _seenVersion = -1;
+
+  /// Loads at first and again whenever a meal is saved, removed or queued (it is a tab now).
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final version = AppScope.stateOf(context).mealsVersion;
+    if (version != _seenVersion) {
+      _seenVersion = version;
+      _load();
+    }
   }
 
   Future<void> _load() async {
@@ -60,8 +67,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
     if (yes != true || !mounted) return;
     try {
       await state.api.deleteMeal(meal.id!);
-      state.mealsChanged();
-      await _load();
+      state.mealsChanged(); // reloads this screen and home
     } catch (e) {
       if (mounted) showError(context, e);
     }

@@ -7,6 +7,7 @@ import '../api/models.dart';
 import '../app.dart';
 import '../strings.dart';
 import 'messages.dart';
+import 'my_food_sheet.dart';
 
 /// Opens food search in a bottom sheet; returns the chosen food or null.
 Future<Food?> showFoodSearch(BuildContext context) {
@@ -83,6 +84,12 @@ class _FoodSearchState extends State<FoodSearch> {
     }
   }
 
+  Future<void> _typeOwn() async {
+    final navigator = Navigator.of(context);
+    final food = await showMyFoodSheet(context, name: _query.text.trim());
+    if (food != null) navigator.pop(food);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -119,6 +126,16 @@ class _FoodSearchState extends State<FoodSearch> {
           if (_error != null) Padding(padding: const EdgeInsets.all(8), child: Text(_error!)),
           if (!_busy && _error == null && _query.text.trim().isNotEmpty && _results.isEmpty)
             Padding(padding: EdgeInsets.all(16), child: Text(S.noFoodsFound)),
+          // Not in the list: type it in with its own values (D9.1).
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              key: const Key('type-own-food'),
+              icon: const Icon(Icons.edit_note),
+              label: Text(S.typeOwnFood),
+              onPressed: _typeOwn,
+            ),
+          ),
           Expanded(
             child: ListView.builder(
               itemCount: _results.length,
@@ -129,7 +146,11 @@ class _FoodSearchState extends State<FoodSearch> {
                   title: Text(food.name),
                   subtitle: Text('${food.defaultPortion.label} · '
                       '${(food.kcalPer100 * food.defaultPortion.grams / 100).round()} kcal'),
-                  trailing: food.verified ? null : Chip(label: Text(S.estimated)),
+                  trailing: food.isMine
+                      ? Chip(label: Text(S.myFoodTag))
+                      : food.verified
+                          ? null
+                          : Chip(label: Text(S.estimated)),
                   onTap: () => Navigator.of(context).pop(food),
                 );
               },

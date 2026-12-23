@@ -3,10 +3,11 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'app_state.dart';
 import 'photo_source.dart';
-import 'screens/home_screen.dart';
+import 'screens/main_shell.dart';
 import 'screens/profile_setup_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'strings.dart';
+import 'theme.dart';
 
 /// Gives every screen the app state and the photo source.
 class AppScope extends InheritedNotifier<AppState> {
@@ -71,7 +72,7 @@ class _DesiPlateAppState extends State<DesiPlateApp> with WidgetsBindingObserver
           key: ValueKey(state.language),
           title: S.appName,
           debugShowCheckedModeBanner: false,
-          theme: _theme(urdu: state.language == 'ur'),
+          theme: appTheme(urdu: state.language == 'ur'),
           // Urdu: Flutter's own Urdu localizations make the whole app right to left.
           locale: Locale(state.language == 'ur' ? 'ur' : 'en'),
           supportedLocales: const [Locale('en'), Locale('ur')],
@@ -79,25 +80,6 @@ class _DesiPlateAppState extends State<DesiPlateApp> with WidgetsBindingObserver
           home: const Root(),
         ),
       ),
-    );
-  }
-
-  /// Large, high-contrast text: at least 16 sp (spec section 9). Urdu script needs more
-  /// room between lines, so its line height is taller (D6.4).
-  ThemeData _theme({required bool urdu}) {
-    final base = ThemeData(colorSchemeSeed: const Color(0xFF1B7F4B), useMaterial3: true);
-    final text = base.textTheme;
-    final double? height = urdu ? 1.7 : null;
-    return base.copyWith(
-      textTheme: text.copyWith(
-        bodySmall: text.bodySmall?.copyWith(fontSize: 14, height: height),
-        bodyMedium: text.bodyMedium?.copyWith(fontSize: 16, height: height),
-        bodyLarge: text.bodyLarge?.copyWith(fontSize: 18, height: height),
-        labelLarge: text.labelLarge?.copyWith(fontSize: 16, height: height),
-        titleMedium: text.titleMedium?.copyWith(height: height),
-        titleLarge: text.titleLarge?.copyWith(height: height),
-      ),
-      inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
     );
   }
 }
@@ -113,7 +95,7 @@ class Root extends StatelessWidget {
       Stage.loading => const Scaffold(body: Center(child: CircularProgressIndicator())),
       Stage.signedOut => const WelcomeScreen(),
       Stage.needsProfile => ProfileSetupScreen(onDone: state.setMe),
-      Stage.ready => const HomeScreen(),
+      Stage.ready => const MainShell(),
       Stage.offline => _Offline(onRetry: state.refreshMe),
     };
   }

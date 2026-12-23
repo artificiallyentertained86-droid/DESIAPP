@@ -7,8 +7,10 @@ import '../api/models.dart';
 import '../app.dart';
 import '../offline/offline_queue.dart';
 import '../strings.dart';
+import '../theme.dart';
 import 'food_search_sheet.dart';
 import 'messages.dart';
+import 'my_food_sheet.dart';
 import 'result_screen.dart';
 
 const gramsUnit = 'grams';
@@ -83,6 +85,21 @@ class EditableItem {
     unit = value;
   }
 
+  // What this item adds to the meal, worked out on the phone as the server does (D3.6: oil
+  // changes fat by -4 or +5 g per 100 g). The result screen shows the server's own numbers.
+  double get _fatChange => !food.fatAdjustable
+      ? 0.0
+      : switch (fatLevel ?? 'medium') {
+          'low' => -4.0,
+          'high' => 5.0,
+          _ => 0.0,
+        };
+  double get _fatPer100 => (food.fatPer100 + _fatChange).clamp(0, 100).toDouble();
+  double get kcal => totalGrams / 100 * (food.kcalPer100 + 9 * (_fatPer100 - food.fatPer100));
+  double get carbs => totalGrams / 100 * food.carbsPer100;
+  double get protein => totalGrams / 100 * food.proteinPer100;
+  double get fat => totalGrams / 100 * _fatPer100;
+
   ItemInput toInput() => ItemInput(
         foodCode: food.code,
         grams: portion == null ? grams : null,
@@ -136,7 +153,15 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
   }
 
   Future<void> _replaceFood(EditableItem item) async {
-    final food = await showFoodSearch(context);
+    _use(item, await showFoodSearch(context));
+  }
+
+  /// Not recognised: type the food's name and values (D9.1).
+  Future<void> _typeFood(EditableItem item) async {
+    _use(item, await showMyFoodSheet(context, category: item.food.category));
+  }
+
+  void _use(EditableItem item, Food? food) {
     if (food == null || !mounted) return;
     setState(() {
       item.food = food;
@@ -217,15 +242,24 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
     return Scaffold(
       appBar: AppBar(title: Text('${S.confirmTitle} · ${S.mealType(widget.mealType)}')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
         children: [
           if (widget.photo != null)
             ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(20),
               child: Image.memory(widget.photo!, height: 180, fit: BoxFit.cover),
             ),
+          if (_items.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            _MealTotal(items: _items),
+          ],
           if (scan != null && scan.notFood) _Notice(S.notFood),
           if (scan != null && scan.items.isEmpty && !scan.notFood) _Notice(S.manualEntry),
+          if (scan != null && scan.items.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: Text(S.checkHint, style: const TextStyle(color: Palette.muted, height: 1.4)),
+            ),
           for (final (index, item) in _items.indexed)
             _ItemCard(
               key: ValueKey(item),
@@ -234,8 +268,9 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
               onChanged: () => setState(() {}),
               onRemove: () => setState(() => _items.remove(item)),
               onReplace: () => _replaceFood(item),
+              onType: () => _typeFood(item),
             ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 14),
           OutlinedButton.icon(
             key: const Key('add-food'),
             icon: const Icon(Icons.add),
@@ -246,18 +281,71 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
           child: SizedBox(
-            height: 56,
+            height: 58,
             child: FilledButton(
               key: const Key('get-result'),
+              style: FilledButton.styleFrom(backgroundColor: Palette.saffron),
               onPressed: _busy || _items.isEmpty ? null : _getResult,
               child: _busy
                   ? const CircularProgressIndicator()
-                  : Text(S.getResult, style: TextStyle(fontSize: 18)),
+                  : Text(S.getResult, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// "Meal total so far": calories, carbs, protein and fat of the items as they are now.
+class _MealTotal extends StatelessWidget {
+  const _MealTotal({required this.items});
+
+  final List<EditableItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    double sum(double Function(EditableItem) part) => items.fold<double>(0, (a, i) => a + part(i));
+    Widget tile(String value, String label) => Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(color: const Color(0x1FFFFFFF), borderRadius: BorderRadius.circular(12)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(value, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+                Text(label, style: const TextStyle(color: Color(0xE6FFFFFF), fontSize: 12)),
+              ],
+            ),
+          ),
+        );
+    return Container(
+      key: const Key('meal-total'),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: Palette.green, borderRadius: BorderRadius.circular(18)),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(S.mealTotalSoFar,
+                    style: const TextStyle(color: Color(0xE6FFFFFF), fontWeight: FontWeight.w600)),
+              ),
+              Text('${sum((i) => i.kcal).round()} kcal',
+                  style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(children: [
+            tile('${sum((i) => i.carbs).round()} g', S.carbs),
+            const SizedBox(width: 8),
+            tile('${sum((i) => i.protein).round()} g', S.protein),
+            const SizedBox(width: 8),
+            tile('${sum((i) => i.fat).round()} g', S.fat),
+          ]),
+        ],
       ),
     );
   }
@@ -270,9 +358,9 @@ class _Notice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: Theme.of(context).colorScheme.secondaryContainer,
-      child: Padding(padding: const EdgeInsets.all(16), child: Text(text)),
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Panel(color: Palette.amberSoft, child: Text(text, style: const TextStyle(color: Palette.amberInk))),
     );
   }
 }
@@ -285,6 +373,7 @@ class _ItemCard extends StatelessWidget {
     required this.onChanged,
     required this.onRemove,
     required this.onReplace,
+    required this.onType,
   });
 
   final int index;
@@ -292,20 +381,31 @@ class _ItemCard extends StatelessWidget {
   final VoidCallback onChanged;
   final VoidCallback onRemove;
   final VoidCallback onReplace;
+  final VoidCallback onType;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.only(top: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
+    Widget macro(String value, String label) => Expanded(
+          child: Column(
+            children: [
+              Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+              Text(label, style: const TextStyle(fontSize: 12, color: Palette.muted)),
+            ],
+          ),
+        );
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Panel(
+        color: item.unknown ? Palette.amberSoft : Palette.card,
+        padding: const EdgeInsets.fromLTRB(16, 10, 8, 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 Expanded(child: Text(item.food.name, style: theme.textTheme.titleMedium)),
+                TextButton(key: Key('change-$index'), onPressed: onReplace, child: Text(S.changeFood)),
                 IconButton(
                   key: Key('remove-$index'),
                   tooltip: S.removeFood,
@@ -324,15 +424,43 @@ class _ItemCard extends StatelessWidget {
                     label: Text(S.checkThis),
                     backgroundColor: const Color(0xFFFFF3C4),
                   ),
-                if (!item.food.verified) Chip(label: Text(S.estimated)),
+                if (item.food.isMine)
+                  Chip(label: Text(S.myFoodTag))
+                else if (!item.food.verified)
+                  Chip(label: Text(S.estimated)),
               ],
             ),
-            if (item.unknown)
-              TextButton.icon(
-                icon: const Icon(Icons.search),
-                label: Text(S.notRecognised),
-                onPressed: onReplace,
+            if (item.unknown) ...[
+              Padding(
+                padding: const EdgeInsets.only(right: 8, bottom: 8),
+                child: Text(
+                  S.fill(S.notSureAbout, {'food': item.food.name}),
+                  style: const TextStyle(color: Palette.amberInk, height: 1.4),
+                ),
               ),
+              Padding(
+                padding: const EdgeInsets.only(right: 8, bottom: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    OutlinedButton.icon(
+                      key: Key('search-$index'),
+                      icon: const Icon(Icons.search),
+                      label: Text(S.searchFoodList),
+                      onPressed: onReplace,
+                    ),
+                    const SizedBox(height: 8),
+                    FilledButton.icon(
+                      key: Key('type-$index'),
+                      style: FilledButton.styleFrom(backgroundColor: const Color(0xFF8A5A00)),
+                      icon: const Icon(Icons.edit_note),
+                      label: Text(S.typeNameAndValues),
+                      onPressed: onType,
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 4),
             Wrap(
               spacing: 6,
@@ -414,6 +542,19 @@ class _ItemCard extends StatelessWidget {
                   ),
                 ],
               ),
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Row(
+                key: Key('macros-$index'),
+                children: [
+                  macro('${item.kcal.round()}', 'kcal'),
+                  macro('${item.carbs.round()} g', S.carbs.toLowerCase()),
+                  macro('${item.protein.round()} g', S.protein.toLowerCase()),
+                  macro('${item.fat.round()} g', S.fat.toLowerCase()),
+                ],
+              ),
+            ),
           ],
         ),
       ),

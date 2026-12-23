@@ -146,6 +146,40 @@ class AppState extends ChangeNotifier {
 
   Future<void> setRamadanMode(bool on) async => setMe(await api.saveSettings(ramadanMode: on));
 
+  /// The dashboard counts calories per "day" or per "week" (D9.4). Shown at once; saved on the
+  /// server so every phone of this user agrees.
+  String get caloriePeriod => _periodShown ?? me?.settings.caloriePeriod ?? 'day';
+  String? _periodShown;
+
+  Future<void> setCaloriePeriod(String value) async {
+    if (value == caloriePeriod) return;
+    final before = _periodShown;
+    _periodShown = value;
+    notifyListeners();
+    try {
+      final saved = await api.saveSettings(caloriePeriod: value);
+      _periodShown = null;
+      setMe(saved);
+    } catch (_) {
+      _periodShown = before;
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  /// A food the user typed in (D9.1): saved on the server, then the phone's food copy is
+  /// refreshed so offline search finds it too.
+  Future<Food> addMyFood(MyFoodInput food) async {
+    final saved = await api.addMyFood(food, language);
+    unawaited(foodCache.refresh(api, language).catchError((_) {}));
+    return saved;
+  }
+
+  Future<void> removeMyFood(String code) async {
+    await api.removeMyFood(code);
+    unawaited(foodCache.refresh(api, language).catchError((_) {}));
+  }
+
   /// "Not now" on the once-a-year offer.
   Future<void> dismissRamadanOffer() async =>
       setMe(await api.saveSettings(dismissRamadanPrompt: true));

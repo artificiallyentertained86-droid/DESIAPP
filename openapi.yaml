@@ -262,6 +262,106 @@ paths:
               schema: {}
       security:
       - HTTPBearer: []
+  /v1/me/foods:
+    get:
+      tags:
+      - me
+      summary: My Foods
+      description: Foods you typed in yourself, A to Z.
+      operationId: my_foods_v1_me_foods_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: lang
+        in: query
+        required: false
+        schema:
+          enum:
+          - en
+          - ur
+          - ur_roman
+          type: string
+          default: en
+          title: Lang
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyFoodListOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - me
+      summary: Add My Food
+      description: Save a food with your own values for one serving. Only you can
+        see or log it.
+      operationId: add_my_food_v1_me_foods_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: lang
+        in: query
+        required: false
+        schema:
+          enum:
+          - en
+          - ur
+          - ur_roman
+          type: string
+          default: en
+          title: Lang
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MyFoodIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FoodOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/me/foods/{code}:
+    delete:
+      tags:
+      - me
+      summary: Remove My Food
+      description: Take one of your foods off your list. Meals already logged keep
+        it.
+      operationId: remove_my_food_v1_me_foods__code__delete
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: code
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Code
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /v1/foods/search:
     get:
       tags:
@@ -795,6 +895,12 @@ components:
             $ref: '#/components/schemas/PortionOut'
           type: array
           title: Portions
+        is_mine:
+          type: boolean
+          title: Is Mine
+          description: A food this user typed in with their own values (My foods,
+            D9.1)
+          default: false
         search_names:
           items:
             type: string
@@ -1254,6 +1360,12 @@ components:
             $ref: '#/components/schemas/PortionOut'
           type: array
           title: Portions
+        is_mine:
+          type: boolean
+          title: Is Mine
+          description: A food this user typed in with their own values (My foods,
+            D9.1)
+          default: false
       type: object
       required:
       - code
@@ -1530,6 +1642,20 @@ components:
         sugar_g:
           type: number
           title: Sugar G
+        protein_g:
+          type: number
+          title: Protein G
+        fat_g:
+          type: number
+          title: Fat G
+        fiber_g:
+          type: number
+          title: Fiber G
+        is_mine:
+          type: boolean
+          title: Is Mine
+          description: The user's own food and values (My foods)
+          default: false
       type: object
       required:
       - food_code
@@ -1543,6 +1669,9 @@ components:
       - kcal
       - carbs_g
       - sugar_g
+      - protein_g
+      - fat_g
+      - fiber_g
       title: MealItemOut
     MealListOut:
       properties:
@@ -1617,6 +1746,136 @@ components:
       - has_estimated_foods
       - rules_version
       title: MealOut
+    MyFoodIn:
+      properties:
+        name:
+          type: string
+          maxLength: 80
+          minLength: 1
+          title: Name
+          examples:
+          - Chicken shami kabab
+        category:
+          type: string
+          enum:
+          - breads
+          - rice_dishes
+          - daal_legumes
+          - meat_curries
+          - vegetables
+          - snacks
+          - sweets
+          - drinks
+          - breakfast
+          - fruit
+          - extras
+          title: Category
+          description: Food group; sweets and drinks count towards the sugar rule
+        serving_name:
+          type: string
+          maxLength: 32
+          minLength: 1
+          title: Serving Name
+          examples:
+          - piece
+        serving_count:
+          anyOf:
+          - type: number
+            maximum: 20.0
+            exclusiveMinimum: 0.0
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+          title: Serving Count
+          description: How many servings
+          default: '1'
+        grams:
+          anyOf:
+          - type: number
+            maximum: 2000.0
+            exclusiveMinimum: 0.0
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+          title: Grams
+          description: Weight of those servings together
+        kcal:
+          anyOf:
+          - type: number
+            maximum: 5000.0
+            minimum: 0.0
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+          title: Kcal
+        carbs_g:
+          anyOf:
+          - type: number
+            maximum: 1000.0
+            minimum: 0.0
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+          title: Carbs G
+        protein_g:
+          anyOf:
+          - type: number
+            maximum: 1000.0
+            minimum: 0.0
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+          title: Protein G
+        fat_g:
+          anyOf:
+          - type: number
+            maximum: 1000.0
+            minimum: 0.0
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+          title: Fat G
+        sugar_g:
+          anyOf:
+          - type: number
+            maximum: 1000.0
+            minimum: 0.0
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+          title: Sugar G
+          default: '0'
+        fiber_g:
+          anyOf:
+          - type: number
+            maximum: 500.0
+            minimum: 0.0
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+          title: Fiber G
+          default: '0'
+        share_with_dietitian:
+          type: boolean
+          title: Share With Dietitian
+          description: Send it to the dietitian to consider for the food list
+          default: false
+      type: object
+      required:
+      - name
+      - category
+      - serving_name
+      - grams
+      - kcal
+      - carbs_g
+      - protein_g
+      - fat_g
+      title: MyFoodIn
+      description: A food the user types in, with values for the serving they describe
+        (D9.1, D9.2).
+    MyFoodListOut:
+      properties:
+        foods:
+          items:
+            $ref: '#/components/schemas/FoodOut'
+          type: array
+          title: Foods
+      type: object
+      required:
+      - foods
+      title: MyFoodListOut
     NutrientTotals:
       properties:
         kcal:
@@ -2166,6 +2425,14 @@ components:
           title: Dismiss Ramadan Prompt
           description: The user said no to the offer
           default: false
+        calorie_period:
+          anyOf:
+          - type: string
+            enum:
+            - day
+            - week
+          - type: 'null'
+          title: Calorie Period
       type: object
       title: SettingsIn
     SettingsOut:
@@ -2187,6 +2454,15 @@ components:
           type: string
           title: Hijri Date
           description: Today in the Hijri calendar, YYYY-MM-DD
+        calorie_period:
+          type: string
+          enum:
+          - day
+          - week
+          title: Calorie Period
+          description: The dashboard counts calories per day or per week, Monday to
+            Sunday
+          default: day
       type: object
       required:
       - ramadan_mode

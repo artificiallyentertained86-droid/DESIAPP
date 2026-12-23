@@ -4,7 +4,7 @@ A meal-photo nutrition guide for people with diabetes in Pakistan. A person phot
 
 The vision model only names foods and estimates portions. Nutrition numbers come from the food table, and the verdict comes from plain rules code that a clinician can review. The app gives no insulin doses, medication advice or diagnosis.
 
-**Status: all milestones M0 to M8 are built. M8's tools are ready (accuracy benchmark, "wrong result" reports, pilot measures, pilot hosting); the benchmark itself needs 100 weighed meal photos, a dietitian and an Anthropic API key, and the pilot needs a server (see the M8 section).**
+**Status: milestones M0 to M9 are built (M9: the redesign). M8's tools are ready (accuracy benchmark, "wrong result" reports, pilot measures, pilot hosting); the benchmark itself needs 100 weighed meal photos, a dietitian and an Anthropic API key, and the pilot needs a server (see the M8 section).**
 
 - The database has every table from section 4 of the spec.
 - The food table holds 202 Pakistani foods with Urdu and Roman Urdu names and local portions. **All values are draft estimates, marked unverified, waiting for dietitian review** (see `data/README.md`).
@@ -20,6 +20,7 @@ The vision model only names foods and estimates portions. Nutrition numbers come
 - **Local fit (M6):** every screen in English, Urdu (right to left) and Roman Urdu, switchable in settings. Ramadan mode (offered once when Ramadan starts, by the Umm al-Qura calendar) turns meals into suhoor, iftar and night snack, with iftar swaps and a fixed note to talk to a doctor before fasting on insulin or tablets. Without internet the app still opens, searches its saved copy of the food table, and keeps photos and meals on the phone until it can send them. **The Urdu and Roman Urdu wording is a draft for a native speaker to review.**
 - **Hardening and admin (M7):** users can download all their data and delete their account from the app's settings. Photos are encrypted before they are stored (on disk or in a private S3 bucket) and deleted after 30 days. Production answers only over HTTPS, with security headers and per-IP limits on sign-in. A password-protected page at `/admin` lets the dietitian edit, add and verify foods; changes reach the app at once. `SECURITY.md` is the penetration checklist: most of it is checked by tests on every push, the rest are steps for the launch server.
 - **Benchmark and pilot (M8):** `benchmark/` holds the section 12 accuracy test: weighed meals, the dietitian's verdicts and a runner that scores the app against the five targets and names the weakest foods. The result screen has a **Wrong result?** button (with consent) feeding a review queue on the admin page, which also shows the pilot's weekly measures. `DEPLOY.md` puts the server online with HTTPS for the pilot and builds the app the pilot users install.
+- **Redesign (M9):** a new look with a bottom bar (Home, Diary, Scan, Progress, Me). Home has a **Daily / Weekly** switch for calories (weekly: Monday to Sunday, what is left shared over the remaining days; carbs stay daily), the next meal's budget, today's meals and the week's bars. After a scan, every food shows its calories, carbs, protein and fat, and the result screen adds a food-by-food table. A food the app does not recognise can be **typed in with its own values** and is kept in **My foods**; the user can send it to the dietitian's new **Users' foods** admin page. A **Progress** screen shows the week or the last four weeks.
 
 See `DECISIONS.md` for assumptions and open questions.
 
@@ -99,6 +100,7 @@ With `OTP_DELIVERY=console` the sign-in code appears in the API log: `docker com
 - `test/offline_test.dart`: the offline queue (send later with the right day, waiting longer after each failure, refused meals, photos still analysing, surviving a restart) and the food cache (ETag, offline search in three scripts).
 - `test/m6_screens_test.dart`: Ramadan mode and its once-a-year offer, changing language, queuing a photo and a manual meal without internet, the "ready to check" notice, opening offline, and signing out with meals not sent.
 - `test/m7_screens_test.dart`: downloading your data through the share sheet, deleting the account (asks first, clears the server and the phone), and both buttons off without internet.
+- `test/m9_test.dart`: the weekly budget sums, the Daily / Weekly switch, the bottom bar, nutrition on the check and result screens, typing in a food that was not recognised, numbers that do not add up, Progress and My foods.
 - `test/m8_report_test.dart`: the **Wrong result?** sheet needs a reason and consent, sends once and thanks; a report from a scan carries the scan and the checked items.
 
 UI text lives in `mobile/assets/i18n/{en,ur,ur_roman}.json`. To add a text: add the key to all three files, then run `python3 tool/gen_strings.py` in `mobile/` to regenerate the getters in `lib/strings.dart`. The backend suite checks the files match.
@@ -139,6 +141,7 @@ backend/            FastAPI app, Alembic migrations, tests, Dockerfile
   app/jobs/         purge.py: deletes old photos, codes and tokens
   app/benchmark/    the accuracy benchmark: dataset checks, runner, scoring, report
   app/reports/      "wrong result" reports
+  app/foods/mine.py My foods: foods a user types in with their own values (M9)
   app/schemas/      API response shapes
   app/api/v1/       routes under /v1
   alembic/          database migrations
@@ -152,6 +155,9 @@ mobile/             Flutter app (Android first)
   lib/search/       the server's search normalisation, ported to Dart
   lib/storage/      files in the app's private storage
   lib/strings.dart  UI text lookups; the text itself is in assets/i18n/*.json
+  lib/theme.dart    the look: colours, fonts, cards (M9)
+  lib/budget.dart   the weekly calorie budget, Monday to Sunday (M9)
+  assets/fonts/     Plus Jakarta Sans and its licence (OFL)
   assets/i18n/      UI text in English, Urdu and Roman Urdu
   test/fixtures/    real API responses the app tests read
   tool/             patch_android.dart (run once after flutter create), gen_strings.py

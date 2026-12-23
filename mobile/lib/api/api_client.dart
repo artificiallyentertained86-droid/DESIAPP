@@ -27,6 +27,61 @@ class ApiException implements Exception {
   String toString() => 'ApiException($status, $code, $message)';
 }
 
+/// A food the user types in with values for one serving (D9.1, D9.2).
+class MyFoodInput {
+  const MyFoodInput({
+    required this.name,
+    required this.category,
+    required this.servingName,
+    required this.servingCount,
+    required this.grams,
+    required this.kcal,
+    required this.carbs,
+    required this.protein,
+    required this.fat,
+    this.sugar = 0,
+    this.fiber = 0,
+    this.shareWithDietitian = false,
+  });
+
+  final String name;
+  final String category;
+  final String servingName;
+  final double servingCount;
+  final double grams; // weight of servingCount servings together
+  final double kcal;
+  final double carbs;
+  final double protein;
+  final double fat;
+  final double sugar;
+  final double fiber;
+  final bool shareWithDietitian;
+
+  /// The calories the carbs, protein, fat and fibre add up to (4, 4, 9 and 2 kcal a gram).
+  double get kcalFromParts => 4 * carbs + 4 * protein + 9 * fat + 2 * fiber;
+
+  /// True when the numbers roughly agree, as the food table's import checks (15% or 25 kcal).
+  bool get addsUp {
+    final gap = (kcalFromParts - kcal).abs();
+    return gap <= 25 || gap <= kcal * 0.15;
+  }
+
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        'category': category,
+        'serving_name': servingName,
+        'serving_count': servingCount,
+        'grams': grams,
+        'kcal': kcal,
+        'carbs_g': carbs,
+        'protein_g': protein,
+        'fat_g': fat,
+        'sugar_g': sugar,
+        'fiber_g': fiber,
+        'share_with_dietitian': shareWithDietitian,
+      };
+}
+
 /// A meal item to send to confirm or manual logging.
 class ItemInput {
   const ItemInput({
@@ -256,12 +311,19 @@ class ApiClient {
 
   Future<Me> me() async => _me(await _send('GET', '/me'));
 
-  /// Language and Ramadan mode (D6.6). [dismissRamadanPrompt]: the user said "not now".
-  Future<Me> saveSettings({String? language, bool? ramadanMode, bool dismissRamadanPrompt = false}) async =>
+  /// Language, Ramadan mode (D6.6) and the dashboard's calorie period, "day" or "week" (D9.4).
+  /// [dismissRamadanPrompt]: the user said "not now".
+  Future<Me> saveSettings({
+    String? language,
+    bool? ramadanMode,
+    bool dismissRamadanPrompt = false,
+    String? caloriePeriod,
+  }) async =>
       _me(await _send('PUT', '/me/settings', body: {
         if (language != null) 'language': language,
         if (ramadanMode != null) 'ramadan_mode': ramadanMode,
         if (dismissRamadanPrompt) 'dismiss_ramadan_prompt': true,
+        if (caloriePeriod != null) 'calorie_period': caloriePeriod,
       }));
 
   Future<Me> saveProfile(Profile profile, {String? language}) async => _me(
@@ -291,6 +353,21 @@ class ApiClient {
     final header = response.headers['etag'];
     return FoodList(header == null ? body['version'] as String? : header.replaceAll('"', ''), body);
   }
+
+  // ------------------------------------------------------------------ My foods (D9.1)
+
+  Future<List<Food>> myFoods(String lang) async {
+    final j = _json(await _send('GET', '/me/foods', query: {'lang': lang})) as Map<String, dynamic>;
+    return (j['foods'] as List).cast<Map<String, dynamic>>().map(Food.fromJson).toList();
+  }
+
+  /// Save a food the user typed in; only they see it. Returns it, ready to add to a meal.
+  Future<Food> addMyFood(MyFoodInput food, String lang) async => Food.fromJson(_json(
+      await _send('POST', '/me/foods', query: {'lang': lang}, body: food.toJson()),
+      ok: {201}) as Map<String, dynamic>);
+
+  Future<void> removeMyFood(String code) async =>
+      _json(await _send('DELETE', '/me/foods/$code'), ok: {204});
 
   /// "Wrong result" (D8.11): the server recomputes what was shown and stores it for review.
   Future<void> reportResult({
@@ -375,8 +452,12 @@ class ApiClient {
         if (clientRef != null) 'client_ref': clientRef,
       })) as Map<String, dynamic>);
 
-  Future<List<Meal>> meals() async {
-    final j = _json(await _send('GET', '/meals')) as Map<String, dynamic>;
+  /// The diary, newest first. [from] and [to] are YYYY-MM-DD (default: the last 7 days).
+  Future<List<Meal>> meals({String? from, String? to}) async {
+    final j = _json(await _send('GET', '/meals', query: {
+      if (from != null) 'from': from,
+      if (to != null) 'to': to,
+    })) as Map<String, dynamic>;
     return (j['meals'] as List).cast<Map<String, dynamic>>().map(Meal.fromJson).toList();
   }
 
@@ -386,8 +467,11 @@ class ApiClient {
   Future<DaySummary> today() async =>
       DaySummary.fromJson(_json(await _send('GET', '/summary/day')) as Map<String, dynamic>);
 
-  Future<List<DaySummary>> week() async {
-    final j = _json(await _send('GET', '/summary/week')) as Map<String, dynamic>;
+  /// Seven days ending [endDate] (YYYY-MM-DD; default today). The weekly dashboard asks for
+  /// the week ending this Sunday (D9.4).
+  Future<List<DaySummary>> week({String? endDate}) async {
+    final j = _json(await _send('GET', '/summary/week',
+        query: {if (endDate != null) 'end_date': endDate})) as Map<String, dynamic>;
     return (j['days'] as List).cast<Map<String, dynamic>>().map(DaySummary.fromJson).toList();
   }
 

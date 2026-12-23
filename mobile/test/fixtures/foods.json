@@ -1,5 +1,5 @@
 {
-  "version": "95ae813c801b76ad",
+  "version": "75ca37a094409a87",
   "lang": "en",
   "foods": [
     {
@@ -30,6 +30,7 @@
           "is_default": true
         }
       ],
+      "is_mine": false,
       "search_names": [
         "ata roti",
         "chapati",
@@ -72,6 +73,7 @@
           "is_default": true
         }
       ],
+      "is_mine": false,
       "search_names": [
         "chai",
         "chai with sugar dodh pati",
@@ -126,6 +128,7 @@
           "is_default": false
         }
       ],
+      "is_mine": false,
       "search_names": [
         "chicken karahi",
         "chicken karahi home",
@@ -165,6 +168,7 @@
           "is_default": true
         }
       ],
+      "is_mine": false,
       "search_names": [
         "koi salan",
         "meat cury medium oil",
@@ -223,6 +227,7 @@
           "is_default": false
         }
       ],
+      "is_mine": false,
       "search_names": [
         "basmati rice",
         "boiled rice",

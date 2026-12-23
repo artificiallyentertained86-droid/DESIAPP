@@ -33,25 +33,24 @@ class VerdictBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = verdictTextColor(verdict.code);
+    final (bg, ink) = verdictTint(verdict.code);
     return Container(
       key: Key('verdict-${verdict.code}'),
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-      decoration: BoxDecoration(
-        color: verdictColor(verdict.code),
-        borderRadius: BorderRadius.circular(16),
-      ),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
       child: Row(
         children: [
-          Icon(verdictIcon(verdict.code), color: fg, size: 40, semanticLabel: verdict.label),
+          CircleAvatar(
+            radius: 28,
+            backgroundColor: verdictColor(verdict.code),
+            child: Icon(verdictIcon(verdict.code), color: fg, size: 32, semanticLabel: verdict.label),
+          ),
           const SizedBox(width: 16),
           Expanded(
             child: Text(
               verdict.label,
-              style: Theme.of(context)
-                  .textTheme
-                  .headlineSmall
-                  ?.copyWith(color: fg, fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: ink),
             ),
           ),
         ],
@@ -77,6 +76,38 @@ class VerdictDot extends StatelessWidget {
         size: 20,
         color: verdictTextColor(code),
         semanticLabel: label ?? code,
+      ),
+    );
+  }
+}
+
+/// Soft background and dark text for each verdict, for pills and cards (M9 look).
+(Color, Color) verdictTint(String code) => switch (code) {
+      'green' => (const Color(0xFFE3F1E7), const Color(0xFF1E6B3E)),
+      'yellow' => (const Color(0xFFFCEBC8), const Color(0xFF7A4E00)),
+      'red' => (const Color(0xFFFBE3E1), const Color(0xFF9B1C14)),
+      _ => (const Color(0xFFECEAE4), const Color(0xFF3D4740)),
+    };
+
+/// A small rounded label with the verdict's words, for lists.
+class VerdictPill extends StatelessWidget {
+  const VerdictPill({super.key, required this.code, required this.label});
+
+  final String code;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final (bg, ink) = verdictTint(code);
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 120),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
+      child: Text(
+        label,
+        maxLines: 2,
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: ink),
       ),
     );
   }

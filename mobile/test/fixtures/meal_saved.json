@@ -1,8 +1,8 @@
 {
-  "id": "d033b4d5-5728-4d6e-87d3-5c9b4d1647af",
+  "id": "4afd2379-a7cd-4317-99ff-085ca7d372c0",
   "saved": true,
   "meal_type": "snack",
-  "logged_on": "2026-12-18",
+  "logged_on": "2026-12-23",
   "items": [
     {
       "food_code": "lassi_sweet",
@@ -15,7 +15,11 @@
       "fat_level": null,
       "kcal": 248,
       "carbs_g": 37.5,
-      "sugar_g": 35.0
+      "sugar_g": 35.0,
+      "protein_g": 7.5,
+      "fat_g": 7.5,
+      "fiber_g": 0.0,
+      "is_mine": false
     }
   ],
   "totals": {
@@ -63,7 +67,7 @@
     "sugar_limit_g": 9.9
   },
   "day": {
-    "date": "2026-12-18",
+    "date": "2026-12-23",
     "kcal": 248,
     "carbs_g": 38,
     "kcal_target": 2633,

@@ -2,6 +2,31 @@
 
 This file records choices made where the build spec is silent, plus open questions for the product owner. Newest milestone at the top.
 
+## M9: Redesign, weekly calories and My foods
+
+Asked for by the product owner after M8 (23 December 2026): a more attractive, easier layout; a switch between daily and weekly calorie budgets; calories, carbs, protein and fat for every scanned meal; and a way to type in a food the app does not recognise. The design was agreed on a design canvas first. The owner's answers: carbs stay daily in weekly mode, the week runs Monday to Sunday, typed foods are saved for reuse.
+
+### Assumptions
+
+| # | Decision | Why |
+| --- | --- | --- |
+| D9.1 | **My foods.** A food the user types in is stored as a row in `foods` with `owner_id` set: name (same text in all three name fields), food group, one portion (the user's serving word and its weight), and values per 100 g worked out from what they typed for that serving. Only its owner can search, cache, log or remove it; another user gets `unknown_food` or 404. The vision model, the seed importer, the benchmark and the admin food table use shared foods only. Removing one hides it; meals already saved keep it | Reusing the food table means search, the phone's offline copy, scans, reports and the diary work unchanged |
+| D9.2 | The server refuses typed values that cannot be right: more than 950 kcal per 100 g, carbs + protein + fat + fibre heavier than the food, sugar above carbs, or calories more than half (and 60 kcal) away from carbs × 4 + protein × 4 + fat × 9 + fibre × 2. The app shows a gentler check (15% or 25 kcal, as the importer) and still lets the user save. 30 new foods a day, 300 kept | Packet labels round their numbers; typing mistakes like 1500 for 150 should not reach a verdict |
+| D9.3 | Typed foods are the user's values, not estimates of ours: no "estimated" tag, `has_estimated_foods` ignores them, and the result screen marks them "your food". With the user's tick (on by default), the food goes to a new admin page, **Users' foods**, with a short user code and never the email; the dietitian adds it to the shared table by hand if it belongs there and marks it reviewed | The dietitian decides what enters the shared table |
+| D9.4 | **Daily or weekly.** A per-user setting (`calorie_period`, "day" or "week") switches the home dashboard. Weekly: the target is 7 × the daily calories, the week runs Monday to Sunday, and what was not eaten by the end of yesterday is shared evenly over the days left, today included ("today's share"). Carbs, sugar and every meal's verdict stay daily and per meal in both views. `/summary/week` accepts an end date up to 7 days ahead so the app can ask for the week ending this Sunday | Owner's choice; blood sugar responds to each meal, not to a weekly average |
+| D9.5 | Every meal item now returns protein, fat and fibre besides calories, carbs and sugar (the food table always held them). The check screen works out each food's calories, carbs, protein and fat on the phone as the amount changes, with the same oil rule (D3.6); the result screen shows the server's own numbers. The next-meal card also says roughly how many roti the carbs equal, from the roti row of the food table | Asked for: total calories, fat, carbs and protein for the serving |
+| D9.6 | The look: deep green, saffron for Scan, a warm off-white background, large rounded cards, Plus Jakarta Sans for English and Roman Urdu (four weights bundled, SIL Open Font License in `assets/fonts/OFL.txt`); Urdu keeps the phone's Naskh font. A bottom bar holds Home, Diary, Scan, Progress and Me | Agreed design; bundled fonts work offline |
+| D9.7 | The Progress screen (this week Monday to Sunday, or the last four weeks) is worked out on the phone from the diary (`GET /meals` with dates): days within the carb target, days in a row, carbs per day against the daily target, the green/yellow/red mix, daily averages, carbs by food group and the newest red (else yellow) meal with its swap | No new server work; the diary already has every number |
+| D9.8 | The daily tip on home rotates six short tips. They are **draft wording** for the clinician to approve (Q23); the card says "Tip of the day", not "from your dietitian", until then | Health advice needs a clinician's sign-off |
+| D9.9 | **The app half of M9 was also written without running Flutter** (as D5.1). Its first real run is GitHub CI and the phone | Network limits of the build workspace |
+
+### Open questions
+
+| # | Question | Needed by |
+| --- | --- | --- |
+| Q23 | Does the clinician approve the six daily tips (`tip1` to `tip6` in `mobile/assets/i18n/*.json`), and should the dietitian write more? | Before the pilot |
+| Q24 | Should a typed food the dietitian adds to the shared table replace the user's own copy in their search? | After the pilot |
+
 ## M8: Benchmark and pilot
 
 ### Assumptions

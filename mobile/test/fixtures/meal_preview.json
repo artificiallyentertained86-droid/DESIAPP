@@ -2,7 +2,7 @@
   "id": null,
   "saved": false,
   "meal_type": "lunch",
-  "logged_on": "2026-12-18",
+  "logged_on": "2026-12-23",
   "items": [
     {
       "food_code": "roti_wheat",
@@ -15,7 +15,11 @@
       "fat_level": null,
       "kcal": 213,
       "carbs_g": 36.8,
-      "sugar_g": 1.2
+      "sugar_g": 1.2,
+      "protein_g": 7.2,
+      "fat_g": 2.8,
+      "fiber_g": 5.6,
+      "is_mine": false
     },
     {
       "food_code": "chicken_karahi",
@@ -28,7 +32,11 @@
       "fat_level": "high",
       "kcal": 414,
       "carbs_g": 7.2,
-      "sugar_g": 3.6
+      "sugar_g": 3.6,
+      "protein_g": 30.6,
+      "fat_g": 28.8,
+      "fiber_g": 1.8,
+      "is_mine": false
     }
   ],
   "totals": {
@@ -84,7 +92,7 @@
     "sugar_limit_g": 19.8
   },
   "day": {
-    "date": "2026-12-18",
+    "date": "2026-12-23",
     "kcal": 627,
     "carbs_g": 44,
     "kcal_target": 2633,
