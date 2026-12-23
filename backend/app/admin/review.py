@@ -1,4 +1,5 @@
-"""Admin pages for the pilot: 'wrong result' reports and the pilot measures (D8.13, D8.14)."""
+"""Admin pages for the pilot: 'wrong result' reports, the pilot measures (D8.13, D8.14) and
+foods users typed in and shared with the dietitian (D9.3)."""
 
 import csv
 import hashlib
@@ -7,12 +8,13 @@ import statistics
 import uuid
 from collections import defaultdict
 from datetime import date, datetime, timedelta
+from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import RedirectResponse, Response
-from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, selectinload
 
 from app.admin.auth import csrf_ok
 from app.admin.routes import _forbidden, _page, _session, _to_login, admin_enabled
@@ -21,6 +23,7 @@ from app.core import clock
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.db.session import get_db
+from app.models.food import Food
 from app.models.meal import MealLog, Scan, ScanItem
 from app.models.report import ResultReport
 from app.models.user import User
@@ -246,3 +249,89 @@ def pilot_csv(request: Request, db: Session = Depends(get_db)) -> Response:
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": 'attachment; filename="pilot_weeks.csv"'},
     )
+
+
+# ------------------------------------------------------------------ foods users shared (D9.3)
+
+
+def _per_serving(food: Food) -> dict:
+    portion = next((p for p in food.portions if p.is_default), None) or food.portions[0]
+    grams = portion.grams
+
+    def part(value):
+        return float((value * grams / 100).quantize(Decimal("0.1")))
+
+    return {
+        "serving": f"1 {portion.label_en} ({grams.normalize():f} g)",
+        "kcal": round(float(food.kcal_100g * grams / 100)),
+        "carbs": part(food.carbs_100g),
+        "protein": part(food.protein_100g),
+        "fat": part(food.fat_100g),
+        "sugar": part(food.sugar_100g),
+        "fiber": part(food.fiber_100g),
+    }
+
+
+@router.get("/user-foods")
+def user_food_list(
+    request: Request, status: str = "open", db: Session = Depends(get_db)
+) -> Response:
+    session = _session(request)
+    if not session:
+        return _to_login()
+    query = (
+        select(Food)
+        .where(Food.owner_id.is_not(None), Food.shared_with_dietitian.is_(True))
+        .options(selectinload(Food.portions))
+        .order_by(Food.created_at.desc())
+        .limit(500)
+    )
+    if status == "open":
+        query = query.where(Food.shared_reviewed_at.is_(None))
+    elif status == "reviewed":
+        query = query.where(Food.shared_reviewed_at.is_not(None))
+    foods = list(db.scalars(query))
+    open_count = db.scalar(
+        select(func.count()).where(
+            Food.owner_id.is_not(None),
+            Food.shared_with_dietitian.is_(True),
+            Food.shared_reviewed_at.is_(None),
+        )
+    )
+    return _page(
+        request,
+        "user_foods.html",
+        admin=session,
+        foods=[(f, _per_serving(f)) for f in foods],
+        shown=status,
+        open_count=open_count,
+        user_code=user_code,
+        notice=request.query_params.get("saved") and "Marked as reviewed.",
+    )
+
+
+@router.post("/user-foods/{code}")
+def review_user_food(
+    code: str,
+    request: Request,
+    csrf: str = Form(""),
+    note: str = Form("", max_length=2000),
+    db: Session = Depends(get_db),
+) -> Response:
+    session = _session(request)
+    if not session:
+        return _to_login()
+    if not csrf_ok(session, csrf):
+        return _forbidden(request)
+    food = db.scalar(
+        select(Food).where(
+            Food.code == code, Food.owner_id.is_not(None), Food.shared_with_dietitian.is_(True)
+        )
+    )
+    if food is None:
+        raise AppError("not_found", "Food not found", 404)
+    food.shared_reviewed_at = clock.now()
+    food.shared_review_note = note.strip() or None
+    record(db, "user_food_reviewed", None, {"admin": session.name, "food": food.code})
+    db.commit()
+    return RedirectResponse("/admin/user-foods?saved=1", status_code=303)

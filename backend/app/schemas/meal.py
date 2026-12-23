@@ -58,6 +58,10 @@ class MealItemOut(BaseModel):
     kcal: int
     carbs_g: float
     sugar_g: float
+    protein_g: float
+    fat_g: float
+    fiber_g: float
+    is_mine: bool = Field(False, description="The user's own food and values (My foods)")
 
 
 class NutrientTotals(BaseModel):

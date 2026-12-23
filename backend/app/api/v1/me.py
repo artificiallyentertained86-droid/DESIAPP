@@ -1,12 +1,14 @@
 import json
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.orm import Session
 
 from app.account.service import delete_account, export_data
 from app.auth.deps import current_user
 from app.db.session import get_db
+from app.foods import mine
 from app.models.user import User
+from app.schemas.food import FoodOut, Language, MyFoodIn, MyFoodListOut, food_out
 from app.schemas.me import ClinicianTargetsIn, MeOut, ProfileIn, SettingsIn
 from app.targets import service
 from app.vision.store import ImageStore, get_image_store
@@ -69,4 +71,37 @@ def delete_me(
 ) -> Response:
     """Delete the account: profile, targets, meals, scans, photos and sessions. Cannot be undone."""
     delete_account(db, user, store)
+    return Response(status_code=204)
+
+
+# ---------------------------------------------------------------- My foods (D9.1)
+
+
+@router.get("/foods", response_model=MyFoodListOut)
+def my_foods(
+    lang: Language = Query("en"),
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> MyFoodListOut:
+    """Foods you typed in yourself, A to Z."""
+    return MyFoodListOut(foods=[food_out(f, lang) for f in mine.list_my_foods(db, user)])
+
+
+@router.post("/foods", response_model=FoodOut, status_code=201)
+def add_my_food(
+    body: MyFoodIn,
+    lang: Language = Query("en"),
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> FoodOut:
+    """Save a food with your own values for one serving. Only you can see or log it."""
+    return food_out(mine.create_my_food(db, user, body), lang)
+
+
+@router.delete("/foods/{code}", status_code=204)
+def remove_my_food(
+    code: str, user: User = Depends(current_user), db: Session = Depends(get_db)
+) -> Response:
+    """Take one of your foods off your list. Meals already logged keep it."""
+    mine.remove_my_food(db, user, code)
     return Response(status_code=204)

@@ -156,6 +156,7 @@ def settings_out(user: User) -> SettingsOut:
             today.is_ramadan and not user.ramadan_mode and user.ramadan_prompted_year != today.year
         ),
         hijri_date=f"{today.year:04d}-{today.month:02d}-{today.day:02d}",
+        calorie_period=user.calorie_period,
     )
 
 
@@ -166,6 +167,8 @@ def save_settings(session: Session, user: User, body: SettingsIn) -> None:
         user.ramadan_prompted_year = hijri(meals_today()).year  # asked once a year
     if body.ramadan_mode is not None:
         user.ramadan_mode = body.ramadan_mode
+    if body.calorie_period is not None:
+        user.calorie_period = body.calorie_period
     session.commit()
 
 

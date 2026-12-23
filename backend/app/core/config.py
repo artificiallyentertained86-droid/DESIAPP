@@ -50,6 +50,8 @@ class Settings(BaseSettings):
     vision_provider: Literal["fake", "anthropic"] = "fake"
     vision_model: str = ""
     anthropic_api_key: str = ""
+    # How hard the model thinks before answering: low is quick and cheap (D8.18)
+    vision_effort: Literal["low", "medium", "high"] = "low"
     vision_timeout_seconds: float = 60
     scan_sync_wait_seconds: float = 12  # answer 202 after this (section 8: within 15 s)
     scans_per_day: int = 30

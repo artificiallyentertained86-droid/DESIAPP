@@ -11,7 +11,7 @@
 <header class="top">
   <a class="brand" href="/admin/foods">DesiPlate admin</a>
   {% if admin %}
-  <nav class="nav"><a href="/admin/foods">Foods</a><a href="/admin/reports">Reports</a><a href="/admin/pilot">Pilot</a></nav>
+  <nav class="nav"><a href="/admin/foods">Foods</a><a href="/admin/reports">Reports</a><a href="/admin/user-foods">Users' foods</a><a href="/admin/pilot">Pilot</a></nav>
   <span class="who">Signed in as <strong>{{ admin.name }}</strong></span>
   <form method="post" action="/admin/logout" class="inline">
     <input type="hidden" name="csrf" value="{{ admin.csrf }}">

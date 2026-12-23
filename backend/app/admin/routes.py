@@ -30,6 +30,7 @@ from app.core.constants import FOOD_CATEGORIES
 from app.core.errors import AppError
 from app.core.security import client_ip, limiter
 from app.db.session import get_db
+from app.foods.mine import shared_only
 from app.foods.normalize import normalize
 from app.foods.seed import REQUIRED_COLUMNS, apply_spec, food_row, load_units, parse_row
 from app.models.auth import AuditEvent
@@ -178,7 +179,12 @@ def food_list(
     session = _session(request)
     if not session:
         return _to_login()
-    query = select(Food).order_by(Food.active.desc(), Food.verified, Food.category, Food.name_en)
+    # The food table everyone uses; users' own foods are on the My foods page (D9.3).
+    query = (
+        select(Food)
+        .where(shared_only())
+        .order_by(Food.active.desc(), Food.verified, Food.category, Food.name_en)
+    )
     if q.strip():
         norm = normalize(q)
         like = f"%{norm}%"
@@ -195,7 +201,7 @@ def food_list(
     foods = list(db.scalars(query.limit(1000)))
     total, verified_count = db.execute(
         select(func.count(), func.count().filter(Food.verified.is_(True))).where(
-            Food.active.is_(True)
+            Food.active.is_(True), shared_only()
         )
     ).one()
     return _page(
@@ -223,7 +229,7 @@ def food_csv(request: Request, db: Session = Depends(get_db)) -> Response:
     writer.writeheader()
     for food in db.scalars(
         select(Food)
-        .where(Food.active.is_(True))
+        .where(Food.active.is_(True), shared_only())
         .options(selectinload(Food.aliases), selectinload(Food.portions))
         .order_by(Food.category, Food.code)
     ):
@@ -289,7 +295,7 @@ def _form_page(request, db, session, row, *, is_new, food=None, problems=None, s
 def _load(db: Session, code: str) -> Food | None:
     return db.scalar(
         select(Food)
-        .where(Food.code == code)
+        .where(Food.code == code, shared_only())
         .options(selectinload(Food.aliases), selectinload(Food.portions))
     )
 
@@ -333,7 +339,12 @@ def _save(request: Request, db: Session, session: AdminSession, form, food: Food
     clash = db.execute(
         select(FoodAlias.alias, Food.code)
         .join(Food)
-        .where(FoodAlias.alias_norm.in_(norms), Food.code != row["code"], Food.active.is_(True))
+        .where(
+            FoodAlias.alias_norm.in_(norms),
+            Food.code != row["code"],
+            Food.active.is_(True),
+            shared_only(),
+        )
     ).first()
     if clash:
         problems.append(f"the name '{clash.alias}' is already used by {clash.code}")
@@ -346,6 +357,7 @@ def _save(request: Request, db: Session, session: AdminSession, form, food: Food
                 Food.is_fallback.is_(True),
                 Food.code != row["code"],
                 Food.active.is_(True),
+                shared_only(),
             )
         )
         if other:

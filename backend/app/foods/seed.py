@@ -394,7 +394,10 @@ def import_foods(
     existing = {
         food.code: food
         for food in session.scalars(
-            select(Food).options(selectinload(Food.aliases), selectinload(Food.portions))
+            # Shared foods only: users' own foods (D9.1) are never touched by an import.
+            select(Food)
+            .where(Food.owner_id.is_(None))
+            .options(selectinload(Food.aliases), selectinload(Food.portions))
         )
     }
     report = ImportReport(total=len(foods))

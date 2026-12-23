@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Users' foods · DesiPlate admin{% endblock %}
+{% block content %}
+<div class="bar">
+  <h1>Foods users typed in <span class="muted">({{ open_count }} open)</span></h1>
+</div>
+<p class="muted">Foods a user could not find in the food list, entered with their own values and chose to send here. Only that user sees them in the app. If a food belongs in the food list, add it with <a href="/admin/foods/new">Add a food</a> using checked values, then mark it reviewed here. Users are shown by a short code, never by email.</p>
+<form method="get" action="/admin/user-foods" class="filters">
+  <select name="status">
+    <option value="open" {% if shown == 'open' %}selected{% endif %}>Open</option>
+    <option value="reviewed" {% if shown == 'reviewed' %}selected{% endif %}>Reviewed</option>
+    <option value="all" {% if shown == 'all' %}selected{% endif %}>All</option>
+  </select>
+  <button type="submit">Show</button>
+</form>
+<table class="list">
+  <thead><tr><th>Sent</th><th>User</th><th>Food</th><th>Group</th><th>Serving</th><th>kcal</th><th>Carbs g</th><th>Protein g</th><th>Fat g</th><th>Sugar g</th><th>Fibre g</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for f, v in foods %}
+  <tr>
+    <td>{{ f.created_at.strftime('%d %b %Y') }}</td>
+    <td><code>{{ user_code(f.owner_id) }}</code></td>
+    <td>{{ f.name_en }}</td>
+    <td>{{ f.category }}</td>
+    <td>{{ v.serving }}</td>
+    <td>{{ v.kcal }}</td><td>{{ v.carbs }}</td><td>{{ v.protein }}</td><td>{{ v.fat }}</td><td>{{ v.sugar }}</td><td>{{ v.fiber }}</td>
+    <td>
+      {% if f.shared_reviewed_at %}<span class="tag ok">Reviewed</span>{% if f.shared_review_note %}<br><span class="muted">{{ f.shared_review_note }}</span>{% endif %}
+      {% else %}
+      <form method="post" action="/admin/user-foods/{{ f.code }}" class="inline">
+        <input type="hidden" name="csrf" value="{{ admin.csrf }}">
+        <input type="text" name="note" placeholder="Note (optional)" aria-label="Review note for {{ f.name_en }}">
+        <button type="submit">Mark reviewed</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="12" class="muted">No foods.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

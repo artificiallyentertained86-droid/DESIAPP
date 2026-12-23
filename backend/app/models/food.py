@@ -65,6 +65,16 @@ class Food(IdTimestampMixin, Base):
     edited_in_admin: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default="false"
     )
+    # "My foods" (D9.1): a food a user typed in with their own values. Only its owner sees it;
+    # the vision model, the seed importer and the admin food list use shared foods only.
+    owner_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    shared_with_dietitian: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    shared_reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    shared_review_note: Mapped[str | None] = mapped_column(Text)
 
     aliases: Mapped[list["FoodAlias"]] = relationship(
         back_populates="food", cascade="all, delete-orphan"

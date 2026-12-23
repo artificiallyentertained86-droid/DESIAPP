@@ -9,9 +9,11 @@ from app.audit import record
 from app.core import clock
 from app.meals.service import meal_out
 from app.models.auth import OtpCode
+from app.models.food import Food
 from app.models.meal import MealLog, MealLogItem, Scan, ScanItem
 from app.models.report import ResultReport
 from app.models.user import User
+from app.schemas.food import food_out
 from app.targets.service import me
 from app.vision.store import ImageStore
 
@@ -84,6 +86,15 @@ def export_data(session: Session, user: User) -> dict:
             }
             for r in reports
         ],
+        "my_foods": [
+            food_out(f, user.language).model_dump(mode="json")
+            for f in session.scalars(
+                select(Food)
+                .where(Food.owner_id == user.id)
+                .options(selectinload(Food.portions))
+                .order_by(Food.created_at)
+            )
+        ],
     }
 
 
@@ -98,7 +109,11 @@ def delete_account(session: Session, user: User, store: ImageStore) -> None:
     scans = session.scalar(select(func.count()).where(Scan.user_id == user.id))
     if user.email:
         session.execute(delete(OtpCode).where(OtpCode.contact == user.email))
-    # Profile, targets, meals, scans, summaries and tokens go with the user (ON DELETE CASCADE).
+    # Meals and scans first: their items point at the user's own foods (D9.1), which are
+    # deleted next. Profile, targets, summaries and tokens go with the user (ON DELETE CASCADE).
+    session.execute(delete(MealLog).where(MealLog.user_id == user.id))
+    session.execute(delete(Scan).where(Scan.user_id == user.id))
+    session.execute(delete(Food).where(Food.owner_id == user.id))
     session.delete(user)
     record(session, "account_deleted", None, {"meals": meals, "scans": scans, "photos": len(urls)})
     session.commit()

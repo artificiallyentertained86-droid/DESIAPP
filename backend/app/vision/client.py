@@ -4,6 +4,7 @@ The model only names foods and estimates portions. It never gives nutrition valu
 """
 
 import base64
+import copy
 import json
 import logging
 from dataclasses import dataclass
@@ -13,7 +14,20 @@ from typing import Any, Protocol
 from app.core.config import Settings, get_settings
 
 logger = logging.getLogger("desiplate.vision")
-TOOL_NAME = "report_foods"
+# JSON Schema keywords the model's structured output does not accept (D8.18). Our own check
+# (process.is_valid) still applies the full schema to every answer.
+_UNSUPPORTED_FOR_MODEL = {
+    "$schema",
+    "title",
+    "minimum",
+    "maximum",
+    "exclusiveMinimum",
+    "exclusiveMaximum",
+    "multipleOf",
+    "maxItems",
+    "minLength",
+    "maxLength",
+}
 
 
 @dataclass(frozen=True)
@@ -45,9 +59,33 @@ def response_schema() -> dict:
         return json.load(fh)
 
 
-def tool_schema() -> dict:
-    """The response schema as a tool input schema (without the $schema and title keys)."""
-    return {k: v for k, v in response_schema().items() if k not in {"$schema", "title"}}
+def _for_model(node):
+    if isinstance(node, list):
+        return [_for_model(n) for n in node]
+    if not isinstance(node, dict):
+        return node
+    out = {k: _for_model(v) for k, v in node.items() if k not in _UNSUPPORTED_FOR_MODEL}
+    if "enum" in out:
+        # The model's schema check wants each enum under one plain type: a choice that may be
+        # empty becomes "one of these strings, or null" (anyOf), never enum beside a type list.
+        values = out.pop("enum")
+        out.pop("type", None)
+        words = [v for v in values if v is not None]
+        choice = {"type": "string", "enum": words}
+        if None in values:
+            out["anyOf"] = [choice, {"type": "null"}]
+        else:
+            out.update(choice)
+    if isinstance(out.get("properties"), dict):
+        # Every field is asked for (optional ones may be null): no optional-field limits apply.
+        out["required"] = list(out["properties"])
+    return out
+
+
+@lru_cache
+def model_schema() -> dict:
+    """The response schema in the form the model's JSON output accepts (D8.18)."""
+    return _for_model(copy.deepcopy(response_schema()))
 
 
 def foods_listing(foods: list[AllowedFood]) -> str:
@@ -57,10 +95,11 @@ def foods_listing(foods: list[AllowedFood]) -> str:
 
 
 class AnthropicVisionClient:
-    """Claude with image input. The answer is forced through the report_foods tool (D4.2)."""
+    """Claude with image input. The answer is JSON that follows the response schema (D8.18)."""
 
     def __init__(self, settings: Settings, sdk_client: Any = None) -> None:
         self.model = settings.vision_model
+        self.effort = settings.vision_effort
         if sdk_client is None:
             import anthropic
 
@@ -74,7 +113,12 @@ class AnthropicVisionClient:
     def analyze(self, image_jpeg: bytes, foods: list[AllowedFood]) -> VisionReply:
         response = self.sdk.messages.create(
             model=self.model,
-            max_tokens=2000,
+            # Newer models think before answering; thinking counts towards max_tokens.
+            max_tokens=8000,
+            output_config={
+                "format": {"type": "json_schema", "schema": model_schema()},
+                "effort": self.effort,
+            },
             system=[
                 {"type": "text", "text": system_prompt()},
                 # The food list is the same for every scan: cache it (D4.3).
@@ -84,14 +128,6 @@ class AnthropicVisionClient:
                     "cache_control": {"type": "ephemeral"},
                 },
             ],
-            tools=[
-                {
-                    "name": TOOL_NAME,
-                    "description": "Report the foods and drinks seen in the meal photo.",
-                    "input_schema": tool_schema(),
-                }
-            ],
-            tool_choice={"type": "tool", "name": TOOL_NAME},
             messages=[
                 {
                     "role": "user",
@@ -110,11 +146,14 @@ class AnthropicVisionClient:
             ],
         )
         model_name = getattr(response, "model", self.model)
-        for block in response.content:
-            if getattr(block, "type", None) == "tool_use" and block.name == TOOL_NAME:
-                return VisionReply(raw=block.input, model_name=model_name)
-        text = " ".join(getattr(b, "text", "") for b in response.content)
-        return VisionReply(raw=text, model_name=model_name)
+        text = "".join(
+            getattr(b, "text", "") for b in response.content if getattr(b, "type", None) == "text"
+        )
+        try:
+            return VisionReply(raw=json.loads(text), model_name=model_name)
+        except ValueError:
+            # Not JSON (e.g. cut off at max_tokens): the caller's check rejects it and retries.
+            return VisionReply(raw=text, model_name=model_name)
 
 
 class FakeVisionClient:

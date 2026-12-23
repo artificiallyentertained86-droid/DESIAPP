@@ -343,7 +343,9 @@ def _group(meals: list[MealResult], attr: str) -> dict[str, list[MealResult]]:
 
 def versions(session: Session) -> dict:
     count, latest = session.execute(
-        select(func.count(), func.max(Food.updated_at)).where(Food.active.is_(True))
+        select(func.count(), func.max(Food.updated_at)).where(
+            Food.active.is_(True), Food.owner_id.is_(None)
+        )
     ).one()
     return {
         "prompt": hashlib.sha256(system_prompt().encode()).hexdigest()[:12],
@@ -365,7 +367,7 @@ def run(
     out.mkdir(parents=True, exist_ok=True)
     (out / "answers").mkdir(exist_ok=True)
     user = _reference_user(session, dataset.profile)
-    foods = {f.code: f for f in session.scalars(select(Food))}
+    foods = {f.code: f for f in session.scalars(select(Food).where(Food.owner_id.is_(None)))}
     meal_results: list[MealResult] = []
     component_results: list[ComponentResult] = []
     models: Counter = Counter()

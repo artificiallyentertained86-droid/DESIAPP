@@ -34,7 +34,7 @@ def write_food_codes(session: Session, folder: Path) -> Path:
         w.writerow(["food_code", "name_en", "name_roman", "name_ur", "category", "portions"])
         for f in session.scalars(
             select(Food)
-            .where(Food.active.is_(True))
+            .where(Food.active.is_(True), Food.owner_id.is_(None))
             .options(selectinload(Food.portions))
             .order_by(Food.category, Food.name_en)
         ):
@@ -62,7 +62,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.food_codes:
             print(f"Wrote {write_food_codes(session, args.folder)}")
             return 0
-        codes = set(session.scalars(select(Food.code).where(Food.active.is_(True))))
+        codes = set(
+            session.scalars(select(Food.code).where(Food.active.is_(True), Food.owner_id.is_(None)))
+        )
         try:
             data = ds.load(args.folder, codes)
         except ds.DatasetError as exc:

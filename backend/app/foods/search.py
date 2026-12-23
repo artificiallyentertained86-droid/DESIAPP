@@ -3,6 +3,7 @@
 from sqlalchemy import Float, case, cast, func, literal, or_, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.foods.mine import shared_only, visible_to
 from app.foods.normalize import normalize
 from app.models.food import Food, FoodAlias
 
@@ -13,7 +14,8 @@ FALLBACK_PENALTY = 0.5  # "unknown curry" rows rank below real foods
 LENGTH_PENALTY = 0.002  # per character of the matched name
 
 
-def search_foods(session: Session, query: str, limit: int = 20) -> list[Food]:
+def search_foods(session: Session, query: str, limit: int = 20, user=None) -> list[Food]:
+    """Shared foods, plus the user's own foods when a user is given (D9.1)."""
     q = normalize(query)
     if not q:
         return []
@@ -40,7 +42,7 @@ def search_foods(session: Session, query: str, limit: int = 20) -> list[Food]:
     stmt = (
         select(Food)
         .join(best, best.c.food_id == Food.id)
-        .where(Food.active.is_(True))
+        .where(Food.active.is_(True), shared_only() if user is None else visible_to(user))
         .options(selectinload(Food.portions))
         .order_by(ranked.desc(), Food.name_en)
         .limit(limit)

@@ -33,6 +33,7 @@ class User(IdTimestampMixin, Base):
     __table_args__ = (
         CheckConstraint("phone IS NOT NULL OR email IS NOT NULL", name="ck_users_contact"),
         CheckConstraint(sql_in("language", LANGUAGES), name="ck_users_language"),
+        CheckConstraint("calorie_period IN ('day', 'week')", name="ck_users_calorie_period"),
     )
 
     phone: Mapped[str | None] = mapped_column(String(20), unique=True)
@@ -44,6 +45,10 @@ class User(IdTimestampMixin, Base):
         Boolean, nullable=False, default=False, server_default="false"
     )
     ramadan_prompted_year: Mapped[int | None] = mapped_column(Integer)
+    # The dashboard counts calories per day or per week (Monday to Sunday) (D9.4).
+    calorie_period: Mapped[str] = mapped_column(
+        String(8), nullable=False, default="day", server_default="day"
+    )
 
 
 class Profile(IdTimestampMixin, Base):

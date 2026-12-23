@@ -157,7 +157,7 @@ def confirm_scan(session: Session, user: User, scan_id: uuid.UUID, body: Confirm
     if unknown_links:
         raise AppError("validation_error", "scan_item_id does not belong to this scan", 422)
 
-    resolved = meals.resolve_items(session, body.items)
+    resolved = meals.resolve_items(session, user, body.items)
     kept: set[uuid.UUID] = set()
     for item_in, r in zip(body.items, resolved, strict=True):
         draft = drafts.get(item_in.scan_item_id) if item_in.scan_item_id else None

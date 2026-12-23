@@ -1,10 +1,24 @@
+from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.models.food import Food, FoodPortion
 
 Language = Literal["en", "ur", "ur_roman"]
+FoodCategory = Literal[
+    "breads",
+    "rice_dishes",
+    "daal_legumes",
+    "meat_curries",
+    "vegetables",
+    "snacks",
+    "sweets",
+    "drinks",
+    "breakfast",
+    "fruit",
+    "extras",
+]
 
 
 class Nutrients(BaseModel):
@@ -39,6 +53,9 @@ class FoodOut(BaseModel):
     gi: int | None
     per_100g: Nutrients
     portions: list[PortionOut]
+    is_mine: bool = Field(
+        False, description="A food this user typed in with their own values (My foods, D9.1)"
+    )
 
 
 class CachedFoodOut(FoodOut):
@@ -51,6 +68,41 @@ class FoodListOut(BaseModel):
     version: str = Field(description="Changes whenever the food table changes (also the ETag)")
     lang: Language
     foods: list[CachedFoodOut]
+
+
+class MyFoodIn(BaseModel):
+    """A food the user types in, with values for the serving they describe (D9.1, D9.2)."""
+
+    name: str = Field(..., min_length=1, max_length=80, examples=["Chicken shami kabab"])
+    category: FoodCategory = Field(
+        description="Food group; sweets and drinks count towards the sugar rule"
+    )
+    serving_name: str = Field(..., min_length=1, max_length=32, examples=["piece"])
+    serving_count: Decimal = Field(Decimal(1), gt=0, le=20, description="How many servings")
+    grams: Decimal = Field(..., gt=0, le=2000, description="Weight of those servings together")
+    kcal: Decimal = Field(..., ge=0, le=5000)
+    carbs_g: Decimal = Field(..., ge=0, le=1000)
+    protein_g: Decimal = Field(..., ge=0, le=1000)
+    fat_g: Decimal = Field(..., ge=0, le=1000)
+    sugar_g: Decimal = Field(Decimal(0), ge=0, le=1000)
+    fiber_g: Decimal = Field(Decimal(0), ge=0, le=500)
+    share_with_dietitian: bool = Field(
+        False, description="Send it to the dietitian to consider for the food list"
+    )
+
+    @model_validator(mode="after")
+    def _check(self) -> "MyFoodIn":
+        self.name = " ".join(self.name.split())
+        self.serving_name = " ".join(self.serving_name.split())
+        if not self.name or not self.serving_name:
+            raise ValueError("name and serving_name need some text")
+        if self.sugar_g > self.carbs_g:
+            raise ValueError("sugar is part of carbs, so it cannot be more than carbs")
+        return self
+
+
+class MyFoodListOut(BaseModel):
+    foods: list[FoodOut]
 
 
 class FoodSearchOut(BaseModel):
@@ -94,4 +146,5 @@ def food_out(food: Food, lang: Language) -> FoodOut:
             )
             for p in food.portions
         ],
+        is_mine=food.owner_id is not None,
     )

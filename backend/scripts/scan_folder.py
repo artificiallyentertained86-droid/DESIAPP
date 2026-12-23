@@ -88,7 +88,7 @@ def run_folder(
                 ],
                 save=False,
             )  # fmt: skip
-            resolve_items(session, body.items)  # same checks the app's confirm runs
+            resolve_items(session, user, body.items)  # same checks the app's confirm runs
             meal = confirm_scan(session, user, scan.id, body)
             row.update(
                 kcal=meal.totals.kcal, carbs_g=meal.totals.carbs_g, sugar_g=meal.totals.sugar_g,

@@ -102,12 +102,16 @@ class SettingsOut(BaseModel):
         description="Ramadan has started and the user has not been asked this year: offer it"
     )
     hijri_date: str = Field(description="Today in the Hijri calendar, YYYY-MM-DD")
+    calorie_period: Literal["day", "week"] = Field(
+        "day", description="The dashboard counts calories per day or per week, Monday to Sunday"
+    )
 
 
 class SettingsIn(BaseModel):
     language: Language | None = None
     ramadan_mode: bool | None = None
     dismiss_ramadan_prompt: bool = Field(False, description="The user said no to the offer")
+    calorie_period: Literal["day", "week"] | None = None
 
 
 class MeOut(BaseModel):

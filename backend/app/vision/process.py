@@ -14,6 +14,7 @@ from jsonschema import Draft202012Validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from app.foods.mine import shared_only
 from app.models.food import Food
 from app.models.meal import Scan, ScanItem
 from app.rules.config import Rules, get_rules
@@ -46,7 +47,9 @@ def is_valid(raw) -> bool:
 def _active_foods(session: Session) -> list[Food]:
     return list(
         session.scalars(
-            select(Food).where(Food.active.is_(True)).options(selectinload(Food.portions))
+            select(Food)
+            .where(Food.active.is_(True), shared_only())
+            .options(selectinload(Food.portions))
         )
     )
 

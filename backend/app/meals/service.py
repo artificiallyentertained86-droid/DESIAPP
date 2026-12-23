@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.core import clock
 from app.core.config import get_settings
 from app.core.errors import AppError
+from app.foods.mine import visible_to
 from app.models.food import Food
 from app.models.meal import DailySummary, MealLog, MealLogItem
 from app.models.user import Profile, Target, User
@@ -92,14 +93,15 @@ class Resolved:
     portion_count: Decimal | None
 
 
-def resolve_items(session: Session, items: list[MealItemIn]) -> list[Resolved]:
-    """Look up each food by code and turn its portion into grams."""
+def resolve_items(session: Session, user: User, items: list[MealItemIn]) -> list[Resolved]:
+    """Look up each food by code (shared foods and this user's own) and turn its portion into
+    grams. Another user's food answers like an unknown code."""
     codes = {i.food_code for i in items}
     foods = {
         f.code: f
         for f in session.scalars(
             select(Food)
-            .where(Food.code.in_(codes), Food.active.is_(True))
+            .where(Food.code.in_(codes), Food.active.is_(True), visible_to(user))
             .options(selectinload(Food.portions))
         )
     }
@@ -180,7 +182,7 @@ def log_meal(session: Session, user: User, body: ManualMealIn) -> MealOut:
         existing = _by_client_ref(session, user, body.client_ref)
         if existing is not None:
             return meal_out(existing, user, saved=True)
-    resolved = resolve_items(session, body.items)
+    resolved = resolve_items(session, user, body.items)
     try:
         return log_items(
             session,
@@ -336,6 +338,10 @@ def meal_out(
                 kcal=int(whole(i.kcal)),
                 carbs_g=_one(i.carbs_g),
                 sugar_g=_one(i.sugar_g),
+                protein_g=_one(i.protein_g),
+                fat_g=_one(i.fat_g),
+                fiber_g=_one(i.fiber_g),
+                is_mine=i.food.owner_id is not None,
             )
             for i in log.items
         ],
@@ -384,7 +390,8 @@ def meal_out(
             kcal_left=left(None if targets is None else targets.kcal_day, day_kcal),
             carbs_left=left(None if targets is None else targets.carbs_g_day, day_carbs),
         ),
-        has_estimated_foods=any(not i.food.verified for i in log.items),
+        # A user's own food is their values, not an estimate of ours (D9.1).
+        has_estimated_foods=any(not i.food.verified and i.food.owner_id is None for i in log.items),
         rules_version=log.rules_version,
     )
 
@@ -487,7 +494,10 @@ def day_summary(session: Session, user: User, day: date | None) -> DayDetailOut:
 
 
 def week_summary(session: Session, user: User, end: date | None) -> WeekOut:
-    end = check_day(end or today())
+    end = end or today()
+    # The dashboard's weekly view asks for the week ending this Sunday (D9.4).
+    if end > today() + timedelta(days=7) or end < date(2020, 1, 1):
+        raise AppError("validation_error", "end_date must be within the next 7 days", 422)
     start = end - timedelta(days=6)
     _, targets = _profile_and_targets(session, user)
     rows = _summaries(session, user, start, end)
