@@ -12,6 +12,9 @@ import 'settings_screen.dart';
 
 /// The bottom bar (M9): Home, Diary, Scan, Progress, Me. Scan opens the camera; the others are
 /// tabs that keep their place. A tab is built the first time it is opened.
+// Tab numbers, shared by the shell and its bottom bar.
+const _home = 0, _diary = 1, _progress = 2, _me = 3;
+
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
 
@@ -20,9 +23,8 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
-  static const home = 0, diary = 1, progress = 2, me = 3;
-  int _tab = home;
-  final Set<int> _opened = {home};
+  int _tab = _home;
+  final Set<int> _opened = {_home};
 
   void _go(int tab) => setState(() {
         _tab = tab;
@@ -49,9 +51,9 @@ class _MainShellState extends State<MainShell> {
   Widget _page(int tab) {
     if (!_opened.contains(tab)) return const SizedBox.shrink();
     return switch (tab) {
-      home => HomeScreen(onOpenProgress: () => _go(progress)),
-      diary => const DiaryScreen(),
-      progress => const ProgressScreen(),
+      _home => HomeScreen(onOpenProgress: () => _go(_progress)),
+      _diary => const DiaryScreen(),
+      _progress => const ProgressScreen(),
       _ => SettingsScreen(onEditProfile: _editProfile),
     };
   }
@@ -60,9 +62,9 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     return PopScope(
       // Back on another tab goes to Home first, then leaves the app.
-      canPop: _tab == home,
+      canPop: _tab == _home,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _go(home);
+        if (!didPop) _go(_home);
       },
       child: Scaffold(
         body: IndexedStack(
@@ -121,8 +123,8 @@ class _BottomBar extends StatelessWidget {
           decoration: const BoxDecoration(border: Border(top: BorderSide(color: Palette.line))),
           child: Row(
             children: [
-              item('home', Icons.home_outlined, S.navHome, 0),
-              item('diary', Icons.calendar_month_outlined, S.navDiary, 1),
+              item('home', Icons.home_outlined, S.navHome, _home),
+              item('diary', Icons.calendar_month_outlined, S.navDiary, _diary),
               Expanded(
                 child: Semantics(
                   button: true,
@@ -152,8 +154,8 @@ class _BottomBar extends StatelessWidget {
                   ),
                 ),
               ),
-              item('progress', Icons.bar_chart_rounded, S.navProgress, progress),
-              item('me', Icons.person_outline, S.navMe, me),
+              item('progress', Icons.bar_chart_rounded, S.navProgress, _progress),
+              item('me', Icons.person_outline, S.navMe, _me),
             ],
           ),
         ),
