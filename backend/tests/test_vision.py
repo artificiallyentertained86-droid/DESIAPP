@@ -1,6 +1,7 @@
 """Photo handling, the Claude client request, and turning model answers into drafts (section 6)."""
 
 import io
+import json
 from decimal import Decimal
 from types import SimpleNamespace
 
@@ -93,11 +94,12 @@ class FakeSDK:
         return SimpleNamespace(model="claude-test-model", content=self._content)
 
 
-def test_claude_request_forces_the_tool_and_caches_the_food_list():
+def test_claude_request_asks_for_schema_json_and_caches_the_food_list():
     from app.core.config import get_settings
 
-    tool_use = SimpleNamespace(type="tool_use", name="report_foods", input=LUNCH_REPLY)
-    sdk = FakeSDK([tool_use])
+    thinking = SimpleNamespace(type="thinking", thinking="", signature="sig")
+    answer = SimpleNamespace(type="text", text=json.dumps(LUNCH_REPLY))
+    sdk = FakeSDK([thinking, answer])
     settings = get_settings().model_copy(update={"vision_model": "claude-test-model"})
     client = AnthropicVisionClient(settings, sdk_client=sdk)
     reply = client.analyze(b"\xff\xd8jpeg", [])
@@ -106,14 +108,45 @@ def test_claude_request_forces_the_tool_and_caches_the_food_list():
 
     k = sdk.kwargs
     assert k["model"] == "claude-test-model"
-    assert k["tool_choice"] == {"type": "tool", "name": "report_foods"}
-    assert "$schema" not in k["tools"][0]["input_schema"]
+    # Forced tool use is refused by newer models (D8.18): no tools, a JSON schema instead
+    assert "tools" not in k and "tool_choice" not in k
+    fmt = k["output_config"]["format"]
+    assert fmt["type"] == "json_schema" and k["output_config"]["effort"] == "low"
+    assert k["max_tokens"] >= 8000
     assert k["system"][1]["cache_control"] == {"type": "ephemeral"}
     image = k["messages"][0]["content"][0]
     assert image["type"] == "image" and image["source"]["media_type"] == "image/jpeg"
 
 
-def test_claude_answer_without_the_tool_is_returned_as_text():
+def test_model_schema_drops_unsupported_keywords_and_asks_for_every_field():
+    from app.vision.client import model_schema
+
+    text = json.dumps(model_schema())
+    for word in ("minimum", "maximum", "exclusiveMinimum", "maxItems", "maxLength", "$schema"):
+        assert f'"{word}"' not in text
+    item = model_schema()["properties"]["items"]["items"]
+    assert set(item["required"]) == set(item["properties"])
+    # Found on the first real scan: an enum beside a type list is refused by the API (D8.18)
+    for name, field in item["properties"].items():
+        assert not ("enum" in field and isinstance(field.get("type"), list)), name
+        assert not ("anyOf" in field and "type" in field), name
+    assert item["properties"]["category"]["anyOf"][1] == {"type": "null"}
+    assert None not in item["properties"]["category"]["anyOf"][0]["enum"]
+    assert item["properties"]["fat_level"]["anyOf"][0] == {
+        "type": "string",
+        "enum": ["low", "medium", "high"],
+    }
+    assert item["properties"]["size_confidence"] == {
+        "type": "string",
+        "enum": ["low", "medium", "high"],
+    }
+    assert item["additionalProperties"] is False
+    # The answer the model gives is still checked against the full schema
+    too_many = {"not_food": False, "items": [LUNCH_REPLY["items"][0]] * 13}
+    assert not is_valid(too_many)
+
+
+def test_claude_answer_that_is_not_json_is_returned_as_text():
     sdk = FakeSDK([SimpleNamespace(type="text", text="I see rice.")])
     from app.core.config import get_settings
 

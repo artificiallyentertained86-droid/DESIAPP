@@ -35,6 +35,7 @@ def test_settings_in_me_outside_ramadan(api, monkeypatch):
         "is_ramadan": False,
         "ramadan_prompt_due": False,
         "hijri_date": "1448-07-09",
+        "calorie_period": "day",
     }
 
 

@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from app.core.constants import FOOD_CATEGORIES
 from tests.test_me import put_profile
 from tests.test_scans_api import jpeg, unchanged
 
@@ -161,8 +162,10 @@ def test_app_translations_match_and_strings_dart_is_current():
     assert set(english_only) <= allowed, english_only
     dart = (MOBILE / "lib/strings.dart").read_text(encoding="utf-8")
     getters = set(re.findall(r"static String get (\w+) => t\('\1'\);", dart))
-    assert getters == {k for k in keys if not k.startswith("meal_")}
+    assert getters == {k for k in keys if not k.startswith(("meal_", "cat_"))}
     meal_types = {"breakfast", "lunch", "dinner", "snack", "suhoor", "iftar", "night_snack"}
     assert {f"meal_{m}" for m in meal_types} <= keys
+    # Every food group has a name in the app (S.category, M9)
+    assert {f"cat_{c}" for c in FOOD_CATEGORIES} <= keys
     pubspec = (MOBILE / "pubspec.yaml").read_text(encoding="utf-8")
     assert "- assets/i18n/" in pubspec and "flutter_localizations" in pubspec
