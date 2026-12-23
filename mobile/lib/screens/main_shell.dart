@@ -96,9 +96,10 @@ class _BottomBar extends StatelessWidget {
           child: InkWell(
             key: Key('nav-$key'),
             onTap: () => onTab(index),
-            child: SizedBox(
-              height: 64,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 64),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(icon, color: color),
@@ -133,11 +134,14 @@ class _BottomBar extends StatelessWidget {
                   child: InkWell(
                     key: const Key('nav-scan'),
                     onTap: onScan,
-                    child: SizedBox(
-                      height: 64,
+                    // Grows when the text is taller (Urdu script, large phone text).
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 64),
                       child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
+                          const SizedBox(height: 4),
                           Container(
                             width: 44,
                             height: 44,
@@ -146,8 +150,11 @@ class _BottomBar extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(S.navScan,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                   fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF5B6B62))),
+                          const SizedBox(height: 4),
                         ],
                       ),
                     ),
